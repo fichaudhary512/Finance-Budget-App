@@ -1,0 +1,9 @@
+{
+  "name": "finance-budget-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Finance Budget mobile-first offline-capable PWA packaged for Android",
+  "scripts": {"android:build": "npx cap sync android"},
+  "dependencies": {"@capacitor/core": "^7.4.3"},
+  "devDependencies": {"@capacitor/cli": "^7.4.3", "@capacitor/android": "^7.4.3"}
+}

@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="ur">
+<head>
+<meta name="theme-color" content="#06143f">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="manifest" href="/manifest.json">
+
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="application-name" content="Finance Budget">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+
+<meta name="apple-mobile-web-app-title" content="Finance Budget">
+<title>Finance Budget</title>
+<style>
+:root{--bg:#071525;--panel:#10263c;--panel2:#0c1d30;--line:#29465f;--txt:#f3f8fc;--muted:#a9bdcc;--green:#55e0ad;--red:#ff8296;--gold:#ffd27a;--blue:#76d8f3}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 0%,#075c68 0,transparent 32%),radial-gradient(circle at 95% 12%,#4b287d 0,transparent 27%),linear-gradient(145deg,#050c18,#0b2034 60%,#061421);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+.app{max-width:560px;margin:auto;min-height:100vh;background:#071525d9;backdrop-filter:blur(14px);box-shadow:0 0 65px #0008}
+header{padding:19px 17px 14px;background:linear-gradient(110deg,#123c4c,#22214b);border-bottom:1px solid #5eead455;position:sticky;top:0;z-index:5}
+.brand{font-weight:900;font-size:19px;letter-spacing:.3px}.brand span{color:var(--green)}.sub{font-size:11px;color:#c1d4e0;margin-top:4px}.install-app{display:none;margin-top:10px;padding:8px 12px;background:#1d4ed8;color:#fff;border:1px solid #1d4ed8;border-radius:10px;font-size:12px}
+nav{display:flex;gap:7px;overflow:auto;padding:11px 12px;background:#08182a;position:sticky;top:68px;z-index:4;border-bottom:1px solid var(--line)}
+nav button{white-space:nowrap;background:#142c42;color:#c7d9e5;border:1px solid #34516a;padding:9px 12px;border-radius:11px;font-size:12px}
+nav button.active{background:linear-gradient(110deg,#087b69,#155b79);color:white;border-color:#5eead4}
+main{padding:15px;display:grid;gap:14px}.view{display:none}.view.active{display:grid;gap:14px}
+.card{background:linear-gradient(135deg,#123d4a,#182b50);border:1px solid #5eead455;border-radius:19px;padding:17px;box-shadow:0 10px 28px #0005}
+.card h2{font-size:15px;margin:0 0 12px}.muted{color:var(--muted);font-size:11px}.total{font-size:30px;font-weight:900;margin:6px 0 12px;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.wallet{background:#071b2bc9;border:1px solid #ffffff25;border-radius:14px;padding:12px}.wallet small{display:block;color:#b5cbd8;font-size:11px}.wallet b{display:block;margin-top:5px;font-size:15px;overflow-wrap:anywhere}
+.row{display:flex;gap:8px;align-items:center}.row>*{min-width:0;flex:1}
+button,input,select,textarea{font:inherit}button{border:0;border-radius:12px;padding:11px 13px;font-weight:750;cursor:pointer}
+.primary{background:linear-gradient(110deg,#45dda9,#68e5d0);color:#052e2b}.secondary{background:#203b55;color:#e5f4ff;border:1px solid #45647d}.danger{background:#54263a;color:#ffd7df;border:1px solid #9c4660}.smallbtn{padding:7px 9px;font-size:11px}
+label{display:block;color:#c7d9e5;font-size:12px;margin:9px 0 5px}input,select,textarea{width:100%;padding:11px;border-radius:11px;border:1px solid #38566f;background:#071727;color:#fff;outline:none}input:focus,select:focus,textarea:focus{border-color:#5eead4}
+.field{margin:8px 0}.actions{display:flex;gap:8px;margin-top:12px}.actions>*{flex:1}
+.entry{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px;background:#10263b;border:1px solid #2d4a62;border-radius:13px}.entry+.entry{margin-top:8px}.entry b{font-size:13px}.entry small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.pos{color:var(--green)}.neg{color:var(--red)}.empty{text-align:center;color:var(--muted);padding:22px;font-size:12px}
+.notice{padding:10px 12px;background:#182d43;border:1px solid #3c5871;border-radius:12px;color:#c5d8e5;font-size:11px;line-height:1.6}
+.rate{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #ffffff18;font-size:12px}.rate:last-child{border:0}
+footer{text-align:center;color:#91aabd;font-size:10px;padding:12px 12px 24px}footer b{display:block;color:#7de7cb;margin-top:5px}
+
+.folder-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+.folder-tile{background:linear-gradient(145deg,#102d43,#18284b);border:1px solid #4c7890;border-radius:15px;padding:13px;text-align:left;color:#f5fbff;min-height:82px}
+.folder-tile strong{display:block;font-size:13px}.folder-tile small{display:block;color:#a9c4d4;font-size:10px;margin-top:5px}
+.folder-tile.selected{border-color:#5eead4;box-shadow:0 0 0 2px #5eead433;background:linear-gradient(145deg,#075b56,#1b3860)}
+.folder-detail{margin-top:12px;padding:12px;border-radius:13px;background:#071a2a;border:1px solid #29465f}
+.item-chip{display:inline-block;margin:4px 4px 0 0;padding:7px 10px;border-radius:999px;background:#173a50;color:#d8f4ff;border:1px solid #47718a;font-size:11px}
+.folder-total{font-weight:800;color:#6ee7c0;margin:8px 0}
+.pdf-file{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px;background:#10263b;border:1px solid #2d4a62;border-radius:12px;margin-top:8px}.pdf-file small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.budget-history{max-height:220px;overflow:auto;margin-top:8px}
+
+@media(min-width:600px){body{padding:18px 0}.app{border:1px solid #35536b;border-radius:24px;overflow:hidden}}
+
+.trading-panel{margin-top:12px;padding:14px;border:1px solid #38bdf866;border-radius:16px;background:linear-gradient(145deg,#102b46,#101c35)}
+.trading-panel .usd-total{font-size:29px;font-weight:850;color:#67e8f9;letter-spacing:.2px}
+.trading-balances{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.trading-balances .wallet{background:#07182a;border-color:#31516e}
+.trading-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.trading-actions button{width:100%}.usd-label{color:#67e8f9;font-weight:700}.custom-app-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;margin-top:6px;border:1px solid #dbeafe;border-radius:9px;background:#f8fafc;color:#172033}.custom-app-row span{font-weight:650;overflow-wrap:anywhere}.custom-app-row button{flex:0 0 auto}
+
+/* White Finance Budget refresh */
+:root{--bg:#f4f7fb;--panel:#ffffff;--panel2:#f8fafc;--line:#d8e1ec;--txt:#172033;--muted:#64748b;--green:#15803d;--red:#dc2626;--gold:#b45309;--blue:#2563eb}
+body{background:#f4f7fb!important;color:#172033!important}
+.app{background:#ffffff!important;backdrop-filter:none!important;box-shadow:0 0 35px #0f172a12!important}
+header{background:linear-gradient(110deg,#eff6ff,#ecfeff)!important;border-bottom:1px solid #dbeafe!important}
+.brand{color:#1e3a8a}.brand span{color:#0f766e}.sub{color:#475569!important}
+nav{background:#f1f5f9!important;border-bottom:1px solid #dbe3ee!important}
+nav button{background:#e2e8f0!important;color:#334155!important;border:1px solid #cbd5e1!important}
+nav button.active{background:#1d4ed8!important;color:#fff!important;border-color:#1d4ed8!important}
+.card{background:#fff!important;border:1px solid #e2e8f0!important;box-shadow:0 5px 18px #0f172a0c!important;color:#172033!important}
+.muted{color:#64748b!important}.total{color:#1d4ed8}
+.wallet{background:#f8fafc!important;border:1px solid #e2e8f0!important}.wallet small{color:#64748b!important}
+.pos{color:#15803d!important}.neg{color:#dc2626!important}
+.entry,.pdf-file{background:#fff!important;border:1px solid #e2e8f0!important;color:#172033!important}
+.entry small,.pdf-file small{color:#64748b!important}
+.notice{background:#eff6ff!important;border:1px solid #bfdbfe!important;color:#1e40af!important}
+.rate{border-bottom:1px solid #e2e8f0!important}
+footer{color:#64748b!important}footer b{color:#1d4ed8!important}
+label{color:#334155!important}
+input,select,textarea{background:#fff!important;color:#172033!important;border:1px solid #cbd5e1!important}
+.secondary{background:#e2e8f0!important;color:#1e293b!important;border:1px solid #cbd5e1!important}
+.danger{background:#fee2e2!important;color:#991b1b!important;border:1px solid #fecaca!important}
+.folder-detail{background:#f8fafc!important;border:1px solid #dbe3ee!important;color:#172033!important}
+.item-chip{background:#eff6ff!important;color:#1e40af!important;border:1px solid #bfdbfe!important}
+.folder-total{color:#0f766e!important}
+.trading-panel{background:#eff6ff!important;border:1px solid #bfdbfe!important}
+.trading-panel .usd-total,.usd-label{color:#1d4ed8!important}
+.trading-balances .wallet{background:#fff!important;border-color:#dbeafe!important}
+/* Distinct folder colors */
+.folder-tile{color:#172033!important;border-width:1px!important;box-shadow:0 3px 10px #0f172a0a}
+.folder-tile strong{color:inherit!important}.folder-tile small{color:#475569!important}
+.folder-tile[data-folder="home"]{background:#fff7ed!important;border-color:#fdba74!important;color:#9a3412!important}
+.folder-tile[data-folder="agriculture"]{background:#f0fdf4!important;border-color:#86efac!important;color:#166534!important}
+.folder-tile[data-folder="grocery"]{background:#fefce8!important;border-color:#fde047!important;color:#854d0e!important}
+.folder-tile[data-folder="fixed"]{background:#eff6ff!important;border-color:#93c5fd!important;color:#1e40af!important}
+.folder-tile[data-folder="maritalLife"]{background:#fff1f2!important;border-color:#fda4af!important;color:#9f1239!important}
+.folder-tile[data-folder="personal"]{background:#fdf2f8!important;border-color:#f9a8d4!important;color:#9d174d!important}
+.folder-tile[data-folder="bank"]{background:#f5f3ff!important;border-color:#c4b5fd!important;color:#5b21b6!important}
+.folder-tile[data-folder="wallets"]{background:#ecfeff!important;border-color:#67e8f9!important;color:#155e75!important}
+.folder-tile[data-folder="trading"]{background:#eef2ff!important;border-color:#a5b4fc!important;color:#3730a3!important}
+.folder-tile.selected{outline:2px solid #2563eb!important;outline-offset:1px;box-shadow:0 0 0 3px #2563eb20!important}
+/* Distinct account and wallet colors */
+/* Separate, high-contrast account colors and matching account-name colors */
+.wallet-select[data-wallet="Cash"]{background:#fff7ed!important;border:2px solid #fb923c!important;color:#9a3412!important}
+.wallet-select[data-wallet="Cash"] small,.wallet-select[data-wallet="Cash"] b{color:#9a3412!important}
+.wallet-select[data-wallet="Bank"]{background:#eff6ff!important;border:2px solid #60a5fa!important;color:#1d4ed8!important}
+.wallet-select[data-wallet="Bank"] small,.wallet-select[data-wallet="Bank"] b{color:#1d4ed8!important}
+.wallet-select[data-wallet="Easypaisa"]{background:#ecfdf5!important;border:2px solid #34d399!important;color:#047857!important}
+.wallet-select[data-wallet="Easypaisa"] small,.wallet-select[data-wallet="Easypaisa"] b{color:#047857!important}
+.wallet-select[data-wallet="JazzCash"]{background:#fdf2f8!important;border:2px solid #f472b6!important;color:#be185d!important}
+.wallet-select[data-wallet="JazzCash"] small,.wallet-select[data-wallet="JazzCash"] b{color:#be185d!important}
+.wallet-select small{font-weight:750!important;opacity:1!important}
+.wallet-select b{font-weight:850!important}
+.folder-tile[data-folder="personal"]{background:#fdf2f8!important;border-color:#f9a8d4!important;color:#9d174d!important}
+.folder-tile[data-folder="personal"] small{color:#9d174d!important}
+.folder-tile[data-folder="trading"]{background:#eef2ff!important;border-color:#a5b4fc!important;color:#3730a3!important}
+/* Complete color coverage: every account wallet gets its own visible color */
+.wallet-select[data-wallet="Neteller"]{background:#f5f3ff!important;border:2px solid #a78bfa!important;color:#6d28d9!important}
+.wallet-select[data-wallet="Neteller"] small,.wallet-select[data-wallet="Neteller"] b{color:#6d28d9!important}
+.wallet-select[data-wallet="Skrill"]{background:#fff7ed!important;border:2px solid #fb923c!important;color:#c2410c!important}
+.wallet-select[data-wallet="Skrill"] small,.wallet-select[data-wallet="Skrill"] b{color:#c2410c!important}
+.wallet-select[data-wallet="IQ Option"]{background:#ecfeff!important;border:2px solid #22d3ee!important;color:#0e7490!important}
+.wallet-select[data-wallet="IQ Option"] small,.wallet-select[data-wallet="IQ Option"] b{color:#0e7490!important}
+.wallet-select[data-wallet="Quotex"]{background:#fefce8!important;border:2px solid #facc15!important;color:#854d0e!important}
+.wallet-select[data-wallet="Quotex"] small,.wallet-select[data-wallet="Quotex"] b{color:#854d0e!important}
+.wallet-select[data-wallet="Melbet"]{background:#f0fdf4!important;border:2px solid #4ade80!important;color:#166534!important}
+.wallet-select[data-wallet="Melbet"] small,.wallet-select[data-wallet="Melbet"] b{color:#166534!important}
+.wallet-select[data-wallet="Expert Option"]{background:#fdf2f8!important;border:2px solid #f472b6!important;color:#9d174d!important}
+.wallet-select[data-wallet="Expert Option"] small,.wallet-select[data-wallet="Expert Option"] b{color:#9d174d!important}
+/* Incoming and Expenses summary tiles */
+.card:has(#income) .grid .wallet:first-child{background:#ecfdf5!important;border:2px solid #34d399!important}
+.card:has(#income) .grid .wallet:first-child small,.card:has(#income) .grid .wallet:first-child b{color:#047857!important}
+.card:has(#expense) .grid .wallet:nth-child(2){background:#fff1f2!important;border:2px solid #fb7185!important}
+.card:has(#expense) .grid .wallet:nth-child(2) small,.card:has(#expense) .grid .wallet:nth-child(2) b{color:#be123c!important}
+/* Give every multi-currency wallet balance card a matching accent too */
+.wallet-hub-card:nth-child(6n+1){background:#ecfdf5!important;border-color:#34d399!important}
+.wallet-hub-card:nth-child(6n+1) small,.wallet-hub-card:nth-child(6n+1) b{color:#047857!important}
+.wallet-hub-card:nth-child(6n+2){background:#fdf2f8!important;border-color:#f472b6!important}
+.wallet-hub-card:nth-child(6n+2) small,.wallet-hub-card:nth-child(6n+2) b{color:#be185d!important}
+.wallet-hub-card:nth-child(6n+3){background:#eff6ff!important;border-color:#60a5fa!important}
+.wallet-hub-card:nth-child(6n+3) small,.wallet-hub-card:nth-child(6n+3) b{color:#1d4ed8!important}
+.wallet-hub-card:nth-child(6n+4){background:#f5f3ff!important;border-color:#a78bfa!important}
+.wallet-hub-card:nth-child(6n+4) small,.wallet-hub-card:nth-child(6n+4) b{color:#6d28d9!important}
+.wallet-hub-card:nth-child(6n+5){background:#fff7ed!important;border-color:#fb923c!important}
+.wallet-hub-card:nth-child(6n+5) small,.wallet-hub-card:nth-child(6n+5) b{color:#c2410c!important}
+.wallet-hub-card:nth-child(6n){background:#fefce8!important;border-color:#facc15!important}
+.wallet-hub-card:nth-child(6n) small,.wallet-hub-card:nth-child(6n) b{color:#854d0e!important}
+/* Amounts are consistently color-coded */
+.total,.folder-total,.trading-panel .usd-total{font-variant-numeric:tabular-nums}
+.amount-income,.income-amount{color:#15803d!important}.amount-expense,.expense-amount{color:#dc2626!important}
+@media(min-width:600px){.app{border:1px solid #e2e8f0!important}}
+
+
+/* Premium Finance Budget identity */
+header.premium-header{padding:18px 17px 15px!important;background:radial-gradient(circle at 88% 8%,#d4af37aa 0,transparent 28%),linear-gradient(125deg,#052e2b 0%,#065f46 48%,#102c4c 100%)!important;border-bottom:3px solid #d6b45b!important;color:#fff;overflow:hidden}
+.brand-row{display:flex;align-items:center;gap:12px;position:relative}.fb-monogram{width:57px;height:57px;flex:0 0 57px;border-radius:17px;display:flex;align-items:center;justify-content:center;position:relative;background:linear-gradient(145deg,#f7e6a4,#c69b38 55%,#8b6822);box-shadow:0 6px 18px #0005,inset 0 1px 2px #fff9;border:1px solid #ffefb0;color:#083b32;font-family:Georgia,serif;font-size:29px;font-weight:900;letter-spacing:-7px;padding-right:6px}.fb-monogram i{font-style:italic;color:#092e38}.fb-monogram small{position:absolute;right:5px;bottom:4px;font:800 7px system-ui;letter-spacing:1px;color:#fff;background:#075344;border-radius:4px;padding:2px 3px}.brand-copy{min-width:0}.premium-header .brand{font-size:20px;line-height:1.15;letter-spacing:.8px;color:#fff}.premium-header .brand span{color:#f6d982}.premium-header .sub{font-size:11px;color:#d6eee5!important;margin-top:5px}.brand-ornament{margin-left:auto;color:#f5d77e;font:700 32px Georgia,serif;opacity:.85;border:1px solid #f5d77e66;border-radius:50%;width:43px;height:43px;display:grid;place-items:center}.brand-tagline{margin:12px 0 0 69px;color:#e7f5ed;font-size:11px;letter-spacing:.2px}.premium-header .install-app{background:linear-gradient(100deg,#d8b65a,#f6e6a5)!important;color:#123c32!important;border:0!important;font-weight:850}
+body{background:radial-gradient(ellipse at 5% 0%,#d5efe5 0,transparent 34%),radial-gradient(ellipse at 100% 20%,#e9e1c5 0,transparent 30%),linear-gradient(145deg,#f7faf8,#edf3f1 55%,#f8f5e9)!important}
+.app{background:#ffffffed!important}
+
+
+.wallet-hub{margin-top:12px;padding:14px;border:1px solid #bfdbfe;border-radius:16px;background:linear-gradient(145deg,#eff6ff,#f8fafc)}
+.wallet-hub-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.wallet-hub-card{background:#fff;border:1px solid #dbeafe;border-radius:12px;padding:10px;min-width:0}
+.wallet-hub-card small{display:block;color:#64748b;font-size:11px}
+.wallet-hub-card b{display:block;margin-top:5px;font-size:16px;overflow-wrap:anywhere}
+.wallet-hub-form{margin-top:12px;padding:12px;background:#fff;border:1px solid #dbeafe;border-radius:12px}
+.wallet-hub-form h3{font-size:14px;margin:0 0 9px}
+.wallet-hub-note{font-size:11px;color:#64748b;margin-top:7px;line-height:1.5}
+.wallet-hub-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wallet-hub-history{margin-top:12px}
+.wallet-hub-history .entry{align-items:flex-start}
+
+
+
+/* Match the first five dashboard folders to the soft colors used below */
+.folder-tile[data-folder="income"]{background:#f0fdf4!important;border-color:#86efac!important;color:#166534!important}
+.folder-tile[data-folder="expenses"]{background:#fff7ed!important;border-color:#fdba74!important;color:#9a3412!important}
+.folder-tile[data-folder="dailyProfit"]{background:#fefce8!important;border-color:#fde047!important;color:#854d0e!important}
+.folder-tile[data-folder="dailyLoss"]{background:#eff6ff!important;border-color:#93c5fd!important;color:#1e40af!important}
+.folder-tile[data-folder="personalExperience"]{background:#fdf2f8!important;border-color:#f9a8d4!important;color:#9d174d!important}
+.folder-tile[data-folder="income"] small,
+.folder-tile[data-folder="expenses"] small,
+.folder-tile[data-folder="dailyProfit"] small,
+.folder-tile[data-folder="dailyLoss"] small,
+.folder-tile[data-folder="personalExperience"] small{color:#475569!important}
+.folder-tile[data-folder="income"] small b,
+.folder-tile[data-folder="expenses"] small b,
+.folder-tile[data-folder="dailyProfit"] small b,
+.folder-tile[data-folder="dailyLoss"] small b,
+.folder-tile[data-folder="personalExperience"] small b{color:inherit!important}
+
+
+</style>
+<style>
+.marital-photo-list{display:grid;gap:12px;margin-top:14px}
+.marital-photo-card{border:1px solid var(--border,#dbe3ef);border-radius:14px;padding:12px;background:var(--card,#fff);box-shadow:0 2px 8px #0000000a}
+.marital-photo-title{font-weight:700;margin-bottom:9px;line-height:1.45}
+.marital-photo-preview{width:100%;max-height:280px;object-fit:contain;border-radius:10px;background:#111827;margin:8px 0}
+.marital-photo-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.marital-photo-actions button,.marital-photo-actions label{border:0;border-radius:9px;padding:9px 12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.marital-add{background:#2563eb;color:white}.marital-save{background:#059669;color:white}.marital-delete{background:#dc2626;color:white}
+.marital-photo-actions button:disabled{opacity:.45;cursor:not-allowed}
+.marital-photo-status{font-size:12px;color:var(--muted,#64748b);margin-top:6px}
+.marital-photo-input{display:none}
+</style>
+</head>
+<body><div class="app">
+<header class="premium-header"><div class="brand-row"><div class="fb-monogram"><span>F</span><i>B</i><small>PK</small></div><div class="brand-copy"><div class="brand">FINANCE <span>BUDGET</span></div><div class="sub">ذاتی مالیاتی مینیجر · پاکستان</div></div><div class="brand-ornament">₨</div></div><div class="brand-tagline">اپنے پیسے کا مکمل حساب — ایک ہی جگہ</div><button id="installAppBtn" class="install-app" type="button">📲 موبائل میں ایپ انسٹال کریں</button></header>
+<nav>
+<button class="active" data-tab="home">Dashboard</button><button data-tab="transactions">Entries</button><button data-tab="pdfs">WhatsApp PDFs</button><button data-tab="currency">Currency</button><button data-tab="folderlock">🔒 Folder Lock</button><button data-tab="videovault">🎬 Video Lock</button><button data-tab="loans">ادھار / قرض</button><button data-tab="backup">Backup</button>
+</nav>
+<main>
+<section class="view active" id="home">
+<div class="card"><div class="muted">مجموعی بیلنس · Total Balance</div><div class="total" id="total">Rs. 0</div><div class="grid"><div class="wallet"><small>آمدنی · Income</small><b class="pos" id="income">Rs. 0</b></div><div class="wallet"><small>اخراجات · Expenses</small><b class="neg" id="expense">Rs. 0</b></div></div></div>
+<div class="card" id="dailyResultCard"><h2>📊 Daily Profit &amp; Loss / روزانہ منافع اور نقصان</h2><div class="grid"><div class="wallet" style="border-color:#35c99a;background:#ecfdf5"><small>📈 Daily Profit / روزانہ منافع</small><b class="pos" id="dailyProfitPKR">Rs. 0</b><small id="dailyProfitGBP">GBP: £ --</small></div><div class="wallet" style="border-color:#f17b91;background:#fff1f2"><small>📉 Daily Loss / روزانہ نقصان</small><b class="neg" id="dailyLossPKR">Rs. 0</b><small id="dailyLossGBP">GBP: £ --</small></div></div><div class="muted" style="margin-top:8px">GBP کا حساب ایپ میں محفوظ تازہ ترین ایکسچینج ریٹ سے ہوگا۔</div></div>
+<div class="card"><h2>آپ کے اکاؤنٹس اور والٹس</h2><div class="notice">Cash، Bank، Easypaisa یا JazzCash پر کلک کریں، پھر اس اکاؤنٹ میں موجود رقم / ابتدائی بیلنس درج کریں۔</div><div class="grid" id="wallets"></div>
+<div class="folder-detail" id="walletBalancePanel" style="margin-top:12px"><b>اکاؤنٹ بیلنس شامل کریں</b><div class="field"><label>منتخب اکاؤنٹ</label><select id="walletBalanceAccount"><option>Cash</option><option>Bank</option><option>Easypaisa</option><option>JazzCash</option></select></div><div class="field"><label>موجودہ / شامل ہونے والا بیلنس (PKR)</label><input id="walletBalanceAmount" type="number" min="0.01" step="0.01" placeholder="مثلاً 15000"></div><button class="primary" id="saveWalletBalance" style="width:100%">بیلنس محفوظ کریں</button><div class="muted" style="margin-top:7px">یہ رقم اکاؤنٹ کے بیلنس میں شامل ہوگی؛ اسے آمدنی کی رپورٹ میں شامل نہیں کیا جائے گا۔</div></div></div>
+
+<div class="card" id="folderCard">
+<h2>📂 حساب کے فولڈرز · آسان اندراج</h2>
+<div class="notice">کسی فولڈر کو منتخب کریں، اس کے اندر کی چیز منتخب کریں اور رقم محفوظ کریں۔ اپنی ضرورت کے مطابق دیگر مدات بھی شامل کر سکتے ہیں۔</div>
+<div class="folder-grid" id="folderGrid"></div>
+<div id="folderDetail" class="folder-detail"><div class="muted">فولڈر منتخب کریں تاکہ اس کے اندر کی مدات اور ریکارڈ نظر آئیں۔</div></div>
+<div class="folder-detail" id="budgetPanel"><b>➕ Add Budget</b><div class="notice" style="margin-top:7px">بجٹ میں نئی رقم شامل کریں۔ پچھلا بچا ہوا بجٹ ختم نہیں ہوگا؛ نئی رقم اس میں جمع ہوگی۔</div>
+<div class="field"><label>Budget Name · بجٹ کا نام</label><input id="budgetName" maxlength="70" placeholder="مثلاً نومبر گھر کا بجٹ"></div>
+<div class="row"><div class="field"><label>فولڈر</label><select id="budgetFolder"></select></div><div class="field"><label>رقم (PKR)</label><input id="budgetAmount" type="number" min="0.01" step="0.01" placeholder="مثلاً 5000"></div></div>
+<div class="row"><div class="field"><label>تاریخ</label><input id="budgetDate" type="date"></div><div class="field"><label>نوٹ</label><input id="budgetNote" maxlength="80" placeholder="مثلاً نومبر کی تنخواہ"></div></div>
+<button class="primary" id="addBudget" style="width:100%">Save Budget</button></div>
+</div>
+<div class="card" id="normalEntryCard"><h2>نئی انٹری شامل کریں</h2>
+<div class="field"><label>انٹری کی قسم</label><select id="txType"><option value="income">آمدنی · Income</option><option value="expense">خرچہ · Expense</option><option value="transfer">ایک اکاؤنٹ سے دوسرے میں منتقلی</option></select></div>
+<div class="row"><div class="field"><label>فولڈر منتخب کریں</label><select id="txFolder"></select></div><div class="field"><label>مد / آئٹم</label><select id="txItem"></select></div></div>
+<div class="field"><label>رقم (PKR)</label><input id="txAmount" type="number" min="0.01" step="0.01" placeholder="مثلاً 2500"></div>
+<div class="row"><div class="field"><label>کہاں سے / اکاؤنٹ</label><select id="txAccount"><option>Cash</option><option>Bank</option><option>Easypaisa</option><option>JazzCash</option><option>IQ Option</option><option>Quotex</option><option>Melbet</option><option>Expert Option</option></select></div><div class="field" id="toWrap" style="display:none"><label>کہاں منتقل کریں</label><select id="txTo"><option>Bank</option><option>Cash</option><option>Easypaisa</option><option>JazzCash</option></select></div></div>
+<div class="field"><label>اضافی تفصیل (اختیاری)</label><input id="txNote" maxlength="100" placeholder="مثلاً تنخواہ، بل، خریداری"></div>
+<div class="row"><div class="field"><label>تاریخ</label><input id="txDate" type="date"></div><div class="field"><label> </label><button class="primary" id="addTx" style="width:100%">محفوظ کریں</button></div></div></div>
+<div class="card"><h2>حالیہ ریکارڈ</h2><div id="recent"></div></div>
+</section>
+<section class="view" id="transactions"><div class="card"><h2>تمام انٹریز · History</h2><p class="muted">ایک یا کئی انٹری منتخب کریں، پھر صرف منتخب ریکارڈ حذف کریں۔ باقی ڈیٹا محفوظ رہے گا۔</p><button class="danger" id="deleteSelectedTx" type="button" style="width:100%;margin:8px 0" disabled>منتخب انٹریاں حذف کریں (0)</button><div class="field"><select id="filter"><option value="all">تمام ریکارڈ</option><option value="income">صرف آمدنی</option><option value="expense">صرف اخراجات</option><option value="transfer">صرف منتقلی</option><option value="folder">فولڈر کے حساب سے</option></select></div><div id="allTx"></div></div></section>
+<section class="view" id="currency">
+<div class="card"><h2>لائیو کرنسی کنورٹر · Exchange Rate</h2><div class="notice">انٹرنیٹ دستیاب ہو تو تازہ ایکسچینج ریٹ حاصل ہوگا۔ نیٹ نہ ہو تو آخری محفوظ شدہ ریٹ دکھایا جائے گا۔ یہ اوسط مارکیٹ ریٹ ہے؛ بینک یا ایکسچینج کمپنی کا اصل ریٹ مختلف ہو سکتا ہے۔</div>
+<div class="field"><label>کرنسی منتخب کریں</label><select id="currencyCode"><option value="USD">USD · امریکی ڈالر</option><option value="GBP">GBP · برطانوی پاؤنڈ</option><option value="EUR">EUR · یورو</option><option value="AED">AED · اماراتی درہم</option><option value="SAR">SAR · سعودی ریال</option><option value="INR">INR · بھارتی روپیہ</option><option value="CAD">CAD · کینیڈین ڈالر</option><option value="AUD">AUD · آسٹریلین ڈالر</option><option value="CNY">CNY · چینی یوآن</option><option value="JPY">JPY · جاپانی ین</option><option value="TRY">TRY · ترک لیرا</option></select></div>
+<div class="field"><label>رقم</label><input id="foreignAmount" type="number" min="0" step="0.01" value="1"></div>
+<div class="row"><button class="primary" id="convert">کنورٹ کریں</button><button class="secondary" id="refreshRates">ریٹ اپ ڈیٹ کریں</button></div>
+<div style="margin-top:14px"><div class="muted">پاکستانی روپے میں اندازاً رقم</div><div class="total" id="converted">Rs. --</div><div class="muted" id="rateInfo">ریٹ لوڈ ہو رہا ہے…</div></div>
+<div class="field"><label>اگر یہ رقم واقعی وصول ہوئی ہے تو کس والٹ میں درج کریں؟</label><select id="targetWallet"><option>Easypaisa</option><option>JazzCash</option><option>Cash</option><option>Bank</option></select></div>
+<button class="primary" id="recordConversion" style="width:100%">کنورٹ شدہ رقم والٹ میں درج کریں</button>
+<div class="notice" style="margin-top:10px">نوٹ: صرف کنورٹر استعمال کرنے سے والٹ بیلنس خود بخود نہیں بدلے گا۔ اوپر والا بٹن دبانے پر ہی PKR رقم منتخب شدہ والٹ میں آمدنی کے طور پر درج ہوگی۔</div><div class="notice" style="margin-top:8px">Neteller اور Skrill یہاں اکاؤنٹ/بیلنس ریکارڈ کے طور پر دستیاب ہیں۔ اصل رقم بھیجنے یا وصول کرنے کے لیے متعلقہ سروس کا آفیشل API اور مرچنٹ اکاؤنٹ درکار ہے؛ یہ ایپ خود حقیقی ادائیگی نہیں کرتی۔</div></div>
+<div class="card"><h2>تازہ دستیاب ریٹس (PKR)</h2><div id="rateList" class="muted">ریٹس حاصل کیے جا رہے ہیں…</div></div>
+</section>
+<section class="view" id="loans">
+<div class="card"><h2>ادھار / قرض کا نیا ریکارڈ</h2>
+<div class="field"><label>شخص کا نام</label><input id="loanName" maxlength="70" placeholder="نام لکھیں"></div>
+<div class="row"><div class="field"><label>قسم</label><select id="loanType"><option value="gave">میں نے ادھار دیا (اس نے مجھے دینے ہیں)</option><option value="took">میں نے ادھار لیا (مجھے دینے ہیں)</option></select></div><div class="field"><label>رقم (PKR)</label><input id="loanAmount" type="number" min="0.01" step="0.01" placeholder="رقم"></div></div>
+<div class="row"><div class="field"><label>تاریخ</label><input id="loanDate" type="date"></div><div class="field"><label>واپسی کی تاریخ (اختیاری)</label><input id="loanDue" type="date"></div></div>
+<div class="field"><label>نوٹ (اختیاری)</label><input id="loanNote" maxlength="100" placeholder="تفصیل"></div>
+<div class="field"><label>رقم کس اکاؤنٹ سے / میں آئی؟</label><select id="loanAccount"><option>Cash</option><option>Bank</option><option>Easypaisa</option><option>JazzCash</option></select></div>
+<button class="primary" id="addLoan" style="width:100%">ادھار محفوظ کریں</button></div>
+<div class="card"><h2>واپسی / جزوی ادائیگی درج کریں</h2><div class="field"><label>شخص منتخب کریں</label><select id="repayLoan"></select></div><div class="row"><div class="field"><label>واپس کی گئی رقم</label><input id="repayAmount" type="number" min="0.01" step="0.01" placeholder="رقم"></div><div class="field"><label>اکاؤنٹ</label><select id="repayAccount"><option>Cash</option><option>Bank</option><option>Easypaisa</option><option>JazzCash</option></select></div></div><button class="primary" id="addRepayment" style="width:100%">واپسی محفوظ کریں</button><div class="muted" style="margin-top:8px">ادائیگی صرف بقایا ادھار کم کرے گی اور متعلقہ اکاؤنٹ میں درست آمدنی/خرچ بھی درج ہوگا۔</div></div>
+<div class="card"><h2>لوگوں کا بقایا حساب</h2><div id="loanSummary"></div><div id="loanHistory" style="margin-top:12px"></div></div>
+</section>
+<section class="view" id="pdfs"><div class="card"><h2>📁 WhatsApp PDF Folder</h2><div class="notice">WhatsApp سے ڈاؤن لوڈ کی ہوئی PDF یہاں منتخب کریں۔ موبائل کے File Manager میں عموماً WhatsApp / Media / WhatsApp Documents کے اندر فائل ملتی ہے۔ فائل اسی براؤزر کے محفوظ اسٹوریج میں رکھی جائے گی۔</div><div class="field"><label>Select PDF files</label><input type="file" id="pdfPicker" accept="application/pdf,.pdf" multiple></div><div id="pdfStatus" class="muted">PDF فائل منتخب کریں۔</div><h2 style="margin-top:16px">Saved PDFs</h2><div id="pdfList"><div class="empty">ابھی کوئی PDF محفوظ نہیں</div></div></div></section>
+<section class="view" id="backup"><div class="card"><h2>ڈیٹا بیک اپ اور بحالی</h2><p class="muted">آپ کا ڈیٹا اسی موبائل کے براؤزر میں محفوظ ہے۔ موبائل تبدیل کرنے یا براؤزر ڈیٹا صاف کرنے سے پہلے بیک اپ ضرور بنائیں۔</p><button class="primary" id="export" style="width:100%">Backup ڈاؤن لوڈ کریں</button><div style="height:9px"></div><button class="secondary" id="importBtn" style="width:100%">Backup واپس بحال کریں</button><input type="file" id="importFile" accept="application/json" hidden><div style="height:9px"></div><button class="danger" id="reset" style="width:100%">تمام ڈیٹا ختم کریں</button></div></section>
+<section class="view" id="folderlock">
+ <div class="card"><h2>🔒 Folder Lock / محفوظ فولڈر</h2>
+  <div class="notice">اپنی تصویر منتخب کریں، فولڈر کا نام اور اپنا 4 سے 12 ہندسوں کا PIN رکھیں۔ تصویر PIN سے Encrypt ہو کر اسی موبائل/براؤزر میں محفوظ ہوگی۔ درست PIN کے بغیر تصویر نہیں کھلے گی۔</div>
+  <div class="field"><label>فولڈر کا نام</label><input id="lockFolderName" maxlength="50" placeholder="مثلاً میری ذاتی تصاویر"></div>
+  <div class="field"><label>اپنی تصویر منتخب کریں</label><input id="lockPhotoPicker" type="file" accept="image/*"></div>
+  <div class="field"><label>نیا PIN (4 سے 12 ہندسے)</label><input id="lockNewPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="اپنا خفیہ PIN درج کریں"></div>
+  <div class="field"><label>PIN دوبارہ درج کریں</label><input id="lockConfirmPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="PIN دوبارہ لکھیں"></div>
+  <button class="primary" id="createLockedFolder" style="width:100%">🔐 تصویر لاک کرکے محفوظ کریں</button>
+  <div class="muted" id="lockStatus" style="margin-top:8px"></div>
+ </div>
+ <div class="card"><h2>آپ کے لاک فولڈرز</h2><div id="lockedFolderList"><div class="empty">ابھی کوئی فولڈر لاک نہیں کیا گیا</div></div><div id="lockPreview" class="folder-detail" style="display:none;margin-top:12px"></div></div>
+</section>
+<section class="view" id="videovault">
+ <div class="card"><h2>🎬 HD Video Lock / محفوظ ویڈیو فولڈر</h2>
+  <div class="notice">اپنی HD ویڈیوز منتخب کریں۔ ویڈیو PIN سے Encrypt ہو کر اسی موبائل/براؤزر میں محفوظ ہوگی۔ درست PIN کے بغیر ویڈیو نہیں دیکھی جا سکتی۔ بڑی ویڈیوز کے لیے موبائل میں کافی خالی اسٹوریج ضروری ہے۔</div>
+  <div class="field"><label>فولڈر کا نام</label><input id="videoVaultName" maxlength="50" placeholder="مثلاً میری ذاتی ویڈیوز"></div>
+  <div class="field"><label>HD ویڈیوز منتخب کریں (ایک یا زیادہ)</label><input id="videoVaultPicker" type="file" accept="video/*,.mp4,.m4v,.mov,.webm,.mkv" multiple></div>
+  <div class="field"><label>نیا PIN (4 سے 12 ہندسے)</label><input id="videoVaultPin" type="password" inputmode="numeric" maxlength="12" placeholder="اپنا خفیہ PIN"></div>
+  <div class="field"><label>PIN دوبارہ درج کریں</label><input id="videoVaultPin2" type="password" inputmode="numeric" maxlength="12" placeholder="PIN دوبارہ لکھیں"></div>
+  <button class="primary" id="createVideoVault" style="width:100%">🔐 ویڈیوز لاک کرکے محفوظ کریں</button>
+  <div class="muted" id="videoVaultStatus" style="margin-top:8px"></div>
+ </div>
+ <div class="card"><h2>آپ کے لاک ویڈیو فولڈرز</h2><div id="videoVaultList"><div class="empty">ابھی کوئی ویڈیو فولڈر نہیں</div></div><div id="videoVaultPreview" class="folder-detail" style="display:none;margin-top:12px"></div></div>
+ <div class="notice">⚠️ PIN بھولنے پر محفوظ ویڈیوز کو واپس کھولنا ممکن نہیں ہوگا۔ Reset کرنے سے وہ ویڈیو فولڈر اور اس کی تمام ویڈیوز مستقل حذف ہوں گی، پھر نیا فولڈر بنا سکیں گے۔</div>
+</section>
+</main><footer>آپ کا مالی ریکارڈ آپ کے اپنے ڈیوائس میں محفوظ رہتا ہے۔<b>Developer by Shakeel Faysal Dub</b></footer></div>
+<script>
+const KEY='faisal_hisaab_kitaab_v3';
+let data={tx:[],loans:[],repay:[],budgets:[],tradingTx:[],walletOpening:{},customPlatforms:[],rates:null,rateDate:null};
+try{const old=JSON.parse(localStorage.getItem(KEY)||'null');if(old&&typeof old==='object')data={...data,...old,budgets:Array.isArray(old.budgets)?old.budgets:[],tradingTx:Array.isArray(old.tradingTx)?old.tradingTx:[],walletOpening:old.walletOpening&&typeof old.walletOpening==='object'?old.walletOpening:{},customPlatforms:Array.isArray(old.customPlatforms)?old.customPlatforms:[]};}catch(e){}
+localStorage.removeItem('finance_marital_life_pin');
+const $=id=>document.getElementById(id), accounts=['Cash','Bank','Easypaisa','JazzCash','Neteller','Skrill','IQ Option','Quotex','Melbet','Expert Option'];
+// Dedicated multi-currency wallet ledger; existing trading records remain untouched.
+data.walletAccounts=Array.isArray(data.walletAccounts)&&data.walletAccounts.length?data.walletAccounts:[
+ {id:'easypaisa',name:'EasyPaisa',currency:'PKR',kind:'builtin'},
+ {id:'jazzcash',name:'JazzCash',currency:'PKR',kind:'builtin'},
+ {id:'bank',name:'Bank',currency:'PKR',kind:'builtin'},
+ {id:'skrill',name:'Skrill Wallet',currency:'USD',kind:'builtin'},
+ {id:'neteller',name:'Neteller Wallet',currency:'GBP',kind:'builtin'}
+];
+data.walletTx=Array.isArray(data.walletTx)?data.walletTx:[];
+
+// Ensure the new e-wallets are selectable in every relevant account field.
+function addWalletOptions(){
+ const ids=['walletBalanceAccount','txAccount','txTo','tradeFrom','tradeTo','loanAccount','repayAccount','targetWallet'];
+ for(const id of ids){const el=$(id);if(!el)continue;for(const name of ['Neteller','Skrill']){if(![...el.options].some(o=>o.value===name||o.textContent===name)){const op=document.createElement('option');op.value=name;op.textContent=name;el.appendChild(op)}}}
+}
+
+const folderData = {
+ income:{title:'💰 Income / آمدنی',items:['Salary / تنخواہ','Business Income / کاروباری آمدنی','Other Income / دیگر آمدنی','Daily Income / روزانہ آمدنی']},
+ expenses:{title:'💸 Expenses / اخراجات',items:['Household Expense / گھریلو خرچہ','Food & Drinks / کھانا پینا','Transport / سفر','Other Expense / دیگر خرچہ']},
+ dailyProfit:{title:'📈 Daily Profit / روزانہ منافع',items:['Trading Profit / ٹریڈنگ منافع','Business Profit / کاروباری منافع','Other Daily Profit / دیگر روزانہ منافع']},
+ dailyLoss:{title:'📉 Daily Loss / روزانہ نقصان',items:['Trading Loss / ٹریڈنگ نقصان','Business Loss / کاروباری نقصان','Other Daily Loss / دیگر روزانہ نقصان']},
+ personalExperience:{title:'🔒 Personal Experience / ذاتی اخراجات',items:['Food / کھانا','Drinks / مشروبات','Smoking / سگریٹ','Transport / سفر، بس، ٹرین','Personal Entertainment / ذاتی تفریح','Business-related Personal Expense / کاروباری ذاتی خرچہ','Private Adult Services / نجی بالغ خدمات (رقم خود درج کریں)','Other Personal Expense / دیگر ذاتی خرچہ']},
+ maritalLife:{title:'❤️ Marital Life / ازدواجی زندگی',items:[
+'Penis Sucking / عضوِ تناسل چوسنا',
+'Pussy Sucking / عورت کی شرمگاہ چوسنا',
+'Pussy Licking / عورت کی شرمگاہ پر زبان پھیرنا',
+'Penis Licking / عضوِ تناسل پر زبان پھیرنا',
+'Clit Licking / حساس حصے پر زبان لگانا',
+'Penis / عضوِ تناسل',
+'Pussy / عورت کی شرمگاہ',
+'Romance / رومانس',
+'Labia Majora / بیرونی ہونٹ',
+'Labia Minora / اندرونی ہونٹ',
+'Breasts Sucking / چھاتی چوسنا',
+'Nipples Sucking / نپل چوسنا',
+'Penis in Pussy / آگے سے ڈالنا',
+'Penis Back Side / پیچھے سے ڈالنا',
+'Woman on Top / عورت اوپر، مرد نیچے',
+'Cowgirl Position / کاوگرل پوزیشن',
+'Reverse Cowgirl / الٹی کاوگرل پوزیشن',
+'Doggy Style / ڈاگی اسٹائل — عورت گھٹنوں اور ہاتھوں کے بل، مرد پیچھے ہو',
+'Prone Bone / عورت پیٹ کے بل لیٹی ہو، مرد پیچھے سے تعلق'
+]},
+ home:{title:'🏠 Home / گھر',items:['راشن و روزمرہ سامان','بجلی کا بل','گیس بل','پانی کا بل','موبائل / انٹرنیٹ','گھر کی مرمت','ٹرانسپورٹ / پیٹرول','میڈیکل / دوائی','گھریلو دیگر خرچہ']},
+ agriculture:{title:'🌾 Agriculture / زراعت',items:['بیج','کھاد','اسپرے / ادویات','ڈیزل / ٹریکٹر','پانی / آبپاشی','مزدوری','زرعی مشینری / مرمت','فصل کی آمدنی','زرعی دیگر خرچہ']},
+ grocery:{title:'🛒 Grocery / کریانہ',items:['آٹا','چینی','گھی / تیل','چاول / دالیں','چائے','دودھ / دہی','صابن / صفائی','سبزیاں / پھل','دیگر کریانہ']},
+ fixed:{title:'🏫 Rent & School Fees',items:['گھر کا کرایہ','دکان / دفتر کا کرایہ','اسکول فیس','داخلہ / امتحانی فیس','کتابیں / کاپیاں','ٹیوشن فیس','دیگر مقررہ ادائیگی']},
+ personal:{title:'🤝 Personal / Udhaar',items:['کسی کو ادھار دیا','کسی سے ادھار لیا','ادھار کی واپسی وصول','ادھار واپس کیا','ذاتی لین دین']},
+ bank:{title:'🏦 Bank / Installments',items:['بینک قسط','قرض کی قسط','بینک چارجز','ATM / سروس چارجز','بینک میں جمع','بینک سے نکلوایا','دیگر بینک خرچہ']},
+ trading:{title:'📈 Trading & Platforms',items:['IQ Option','Quotex','Melbet','Expert Option','Deposit','Withdrawal','Trading Profit','Trading Loss']},
+ wallets:{title:'💳 Wallets & Money Transfer',items:['EasyPaisa','JazzCash','Bank','Skrill','Neteller','Custom Wallet','Incoming','Outgoing','Wallet Transfer']}
+};
+let activeFolder='home';
+function initBudgetFolder(){ $('budgetFolder').innerHTML=Object.entries(folderData).map(([k,v])=>`<option value="${k}">${esc(v.title)}</option>`).join(''); $('budgetFolder').value=activeFolder; }
+function folderOptions(){ $('txFolder').innerHTML=Object.entries(folderData).map(([k,v])=>`<option value="${k}">${esc(v.title)}</option>`).join(''); updateFolderItems(); }
+function updateFolderItems(){let k=$('txFolder').value||activeFolder;activeFolder=k;$('txItem').innerHTML=folderData[k].items.map(x=>`<option>${esc(x)}</option>`).join('');renderFolders();}
+function usd(n){return '$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function tradingPlatforms(){return [...new Set(['IQ Option','Quotex','Melbet','Expert Option',...(data.customPlatforms||[])])]}
+function tradingAccounts(){return [['IQ Option','USD'],['IQ Option','GBP'],['Quotex','USD'],['Quotex','GBP'],['Melbet','USD'],['Melbet','EUR'],['Expert Option','USD'],...(data.customPlatforms||[]).map(x=>[x,'USD'])]}
+function tradingKey(platform,currency){return platform+'|'+currency}
+function tradingBalances(){let b={};for(const t of (data.tradingTx||[])){let k=tradingKey(t.platform||'IQ Option',t.currency||'USD');b[k]=(b[k]||0)+(t.type==='deposit'?1:-1)*Number(t.amount||0)}return b}
+function tradeCurrency(){let v=$('tradePlatform')?.value||'IQ Option|USD';let i=v.lastIndexOf('|');return {platform:v.slice(0,i),currency:v.slice(i+1)||'USD'}}
+function currencyMoney(n,c){let sym=c==='GBP'?'£':c==='EUR'?'€':'$';return sym+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function updateTradePKR(){let amount=Number($('tradeAmount')?.value||0),cur=tradeCurrency().currency,rate=walletRatePKR(cur),field=$('tradePKR');if(field)field.value=amount>0&&rate>0?(amount*rate).toFixed(2):'';let note=$('tradeRateNote');if(note)note.textContent=rate>0?`لائیو ریٹ: 1 ${cur} = ${rate.toFixed(2)} PKR · آخری اپ ڈیٹ: ${data.rateDate?new Date(data.rateDate).toLocaleString('ur-PK'):'ابھی'}`:`${cur}/PKR ریٹ حاصل کیا جا رہا ہے…`;}
+function renderTradingFolder(){
+ const tradeOptions=tradingAccounts();
+ const b=tradingBalances(),totalPKR=tradeOptions.reduce((sum,[a,c])=>sum+Number(b[tradingKey(a,c)]||0)*walletRatePKR(c),0);
+ const rows=(data.tradingTx||[]).slice().sort((a,b)=>b.id-a.id).slice(0,20).map(t=>`<div class="rate" style="display:block;padding:11px 0"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(t.platform)} · ${t.currency||'USD'} · ${t.type==='deposit'?'Deposit':'Withdrawal'}</b><b class="${t.type==='deposit'?'neg':'pos'}">${t.type==='deposit'?'−':'+'}${currencyMoney(t.amount,t.currency||'USD')}</b></div><div class="muted" style="margin-top:4px">${esc(t.date||'')} · ${t.type==='deposit'?'والٹ سے رقم بھیجی: '+esc(t.from||''):'والٹ میں وصولی: '+esc(t.to||'')} · ${t.walletAmount?`Wallet amount: ${walletMoney(t.walletAmount,t.walletCurrency||'USD')}`:''}</div><div style="margin-top:4px;font-weight:700;color:var(--text)">${t.type==='deposit'?'والٹ سے کٹوتی':'والٹ میں جمع'}: ${money(t.pkr||0)} PKR ${t.rate?`· ریٹ: 1 ${t.currency||'USD'} = ${Number(t.rate).toFixed(2)} PKR`:''}</div><button class="primary smallbtn" type="button" data-wa-trading="${t.id}" style="margin-top:7px">WhatsApp</button> <button class="danger smallbtn" type="button" data-trading-tx-delete="${t.id}" style="margin-top:7px">صرف یہ انٹری حذف کریں</button></div>`).join('');
+ $('folderDetail').innerHTML=`<b>📈 Trading & Platforms</b><div class="trading-panel"><div class="muted">کل ٹریڈنگ بیلنس · Total Trading Balance</div><div class="usd-total">${money(totalPKR)} PKR</div><div class="trading-balances">${tradeOptions.map(([a,c])=>`<div class="wallet"><small>${esc(a)} · ${c}</small><b>${currencyMoney(b[tradingKey(a,c)]||0,c)}</b></div>`).join('')}</div><div class="field"><label>Trading Account / کرنسی</label><select id="tradePlatform">${tradeOptions.map(([a,c])=>`<option value="${esc(tradingKey(a,c))}">${esc(a)} · ${c}</option>`).join('')}</select></div><div class="folder-detail" style="margin:10px 0;background:#fff"><b>＋ Add Custom Trading App</b><div class="field"><label>نئے Trading Platform کا نام</label><input id="customPlatformName" maxlength=35 placeholder="مثلاً Binomo یا کوئی اور App"></div><button class="secondary" id="addCustomPlatform" type="button" style="width:100%">Add Trading App</button><div style="margin-top:10px"><label>Custom Apps · Manage / Delete</label>${(data.customPlatforms||[]).length?(data.customPlatforms||[]).map((name,i)=>`<div class="custom-app-row"><span>${esc(name)}</span><button class="danger smallbtn" type="button" data-custom-platform-delete="${i}">Delete</button></div>`).join(''):'<div class="muted" style="margin-top:5px">No custom apps added</div>'}</div></div><div class="field"><label>Amount · منتخب اکاؤنٹ کی کرنسی</label><input id="tradeAmount" type="number" min="0.01" step="0.01" placeholder="مثلاً 25.00" inputmode="decimal"></div><div class="field"><label>پاکستانی روپے میں رقم (Live USD Rate کے مطابق خودکار)</label><input id="tradePKR" type="number" min="0" step="0.01" placeholder="ریٹ لوڈ ہونے پر خود آئے گی" readonly></div><div class="field"><label>Transaction Type / ٹرانزیکشن کی قسم</label><select id="tradeType"><option value="deposit">＋ Deposit · Wallet سے Trading میں رقم جمع کریں</option><option value="withdrawal">− Withdrawal · Trading سے Wallet میں رقم وصول کریں</option></select></div><div class="field"><label id="tradeWalletLabel">کس Wallet سے رقم بھیج رہے ہیں؟</label><select id="tradeWallet">${(data.walletAccounts||[]).map(a=>`<option value="${esc(a.id)}">${esc(a.name)} · ${a.currency}</option>`).join("")}</select></div><div class="trading-actions"><button class="primary" id="tradeSubmit">＋ Deposit ریکارڈ کریں</button></div><div class="muted" id="tradeRateNote" style="margin-top:9px">لائیو USD/PKR ریٹ حاصل کیا جا رہا ہے…</div><div class="muted" style="margin-top:5px">USD ٹریڈنگ بیلنس الگ رہے گا۔ پہلے Deposit یا Withdrawal منتخب کریں؛ پھر صرف متعلقہ Wallet منتخب کریں۔ Deposit میں Wallet سے رقم کٹے گی، Withdrawal میں Wallet میں رقم جمع ہوگی۔ ہر کارروائی ایک ہی بار درج ہوگی۔</div></div><div class="muted" style="margin-top:13px">Recent Trading Activity</div>${rows||'<div class="empty">ابھی کوئی Deposit یا Withdrawal درج نہیں</div>'}`;
+ const add=(type)=>{
+  let amount=Number($('tradeAmount').value),{platform,currency}=tradeCurrency();
+  if(!(amount>0)){alert('درست رقم درج کریں');return}
+  let pkr=Number($('tradePKR')?.value||0);
+  if(!(pkr>0)){alert('منتخب کرنسی کا PKR ریٹ دستیاب نہیں۔ پہلے Currency ٹیب سے ریٹ اپ ڈیٹ کریں۔');return}
+  let walletId=$('tradeWallet')?.value;
+  let selectedWallet=(data.walletAccounts||[]).find(a=>a.id===walletId);
+  if(!selectedWallet){alert(type==='deposit'?'Deposit کے لیے Wallet منتخب کریں':'Withdrawal وصول کرنے کے لیے Wallet منتخب کریں');return}
+  let fromWallet=type==='deposit'?selectedWallet:null,toWallet=type==='withdrawal'?selectedWallet:null;
+  let walletAmount=type==='deposit'?walletConvert(amount,currency,fromWallet.currency):walletConvert(amount,currency,toWallet.currency);
+  if(walletAmount===null||!Number.isFinite(walletAmount)){alert('منتخب Wallet کی کرنسی کا ریٹ دستیاب نہیں۔ Currency ٹیب سے ریٹ اپ ڈیٹ کریں۔');return}
+  let balances=walletBalances();
+  if(type==='deposit'&&Number(balances[fromWallet.id]||0)<walletAmount){if(!confirm(`${fromWallet.name} میں بیلنس کم ہے۔ پھر بھی Deposit ریکارڈ کرنا ہے؟`))return}
+  let id=Date.now()+Math.floor(Math.random()*10000),rate=pkr/amount,converted=Number(walletAmount.toFixed(2));
+  data.tradingTx=data.tradingTx||[];
+  data.tradingTx.push({id,walletTxId:id+1,platform,currency,type,amount,pkr:Number(pkr.toFixed(2)),rate,from:type==='deposit'?fromWallet.name:null,to:type==='withdrawal'?toWallet.name:null,fromWalletId:type==='deposit'?fromWallet.id:null,toWalletId:type==='withdrawal'?toWallet.id:null,walletAmount:converted,walletCurrency:type==='deposit'?fromWallet.currency:toWallet.currency,date:today(),rateDate:data.rateDate||null});
+  data.walletTx=data.walletTx||[];
+  if(type==='deposit'){
+   data.walletTx.push({id:id+1,linkedTradingId:id,linkedType:'trading',platform,platformCurrency:currency,platformAmount:amount,type:'outgoing',from:fromWallet.id,to:null,amountFrom:converted,amountTo:0,currencyFrom:fromWallet.currency,currencyTo:null,pkrValue:Number(pkr.toFixed(2)),date:today(),note:`Trading Deposit · ${fromWallet.name} → ${platform} · ${currencyMoney(amount,currency)}`});
+  }else{
+   data.walletTx.push({id:id+1,linkedTradingId:id,linkedType:'trading',platform,platformCurrency:currency,platformAmount:amount,type:'incoming',from:null,to:toWallet.id,amountFrom:0,amountTo:converted,currencyFrom:null,currencyTo:toWallet.currency,pkrValue:Number(pkr.toFixed(2)),date:today(),note:`Trading Withdrawal · ${platform} → ${toWallet.name} · ${currencyMoney(amount,currency)}`});
+  }
+  save();
+ };
+ $('tradeAmount').oninput=updateTradePKR;$('tradePlatform').onchange=updateTradePKR;
+ const syncTradeMode=()=>{const mode=$('tradeType').value,isDeposit=mode==='deposit';$('tradeWalletLabel').textContent=isDeposit?'کس Wallet سے رقم بھیج رہے ہیں؟':'کس Wallet میں رقم وصول کریں گے؟';$('tradeSubmit').textContent=isDeposit?'＋ Deposit ریکارڈ کریں':'− Withdrawal ریکارڈ کریں';$('tradeSubmit').className=isDeposit?'primary':'secondary';};
+ $('tradeType').onchange=syncTradeMode;$('tradeSubmit').onclick=()=>add($('tradeType').value);syncTradeMode();updateTradePKR();
+ $('folderDetail').querySelectorAll('[data-trading-tx-delete]').forEach(btn=>btn.onclick=()=>{
+  const id=String(btn.dataset.tradingTxDelete),tx=(data.tradingTx||[]).find(t=>String(t.id)===id);
+  if(!tx)return;
+  if(!confirm('کیا صرف یہ Trading Deposit/Withdrawal حذف کرنا ہے؟ اس سے منسلک Wallet انٹری بھی ختم ہوگی، باقی تمام ریکارڈ محفوظ رہیں گے۔'))return;
+  const walletId=String(tx.walletTxId|| (Number(tx.id)+1));
+  data.tradingTx=(data.tradingTx||[]).filter(t=>String(t.id)!==id);
+  data.walletTx=(data.walletTx||[]).filter(t=>String(t.id)!==walletId);
+  save();renderTradingFolder();
+ });
+ $('addCustomPlatform').onclick=()=>{let name=$('customPlatformName').value.trim();if(!name){alert('Please enter app name');return}if(platforms.some(x=>x.toLowerCase()===name.toLowerCase())){alert('یہ Trading App پہلے سے موجود ہے');return}data.customPlatforms=data.customPlatforms||[];data.customPlatforms.push(name);save();renderTradingFolder();};
+ $('folderDetail').querySelectorAll('[data-custom-platform-delete]').forEach(btn=>btn.onclick=()=>{let i=Number(btn.dataset.customPlatformDelete),name=(data.customPlatforms||[])[i];if(name===undefined)return;if(confirm('کیا آپ "'+name+'" کو Custom Trading Apps کی فہرست سے حذف کرنا چاہتے ہیں؟ اس کے پرانے Deposit/Withdrawal ریکارڈ محفوظ رہیں گے۔')){data.customPlatforms.splice(i,1);save();renderTradingFolder();}});
+}
+
+function walletCurrencyLabel(c){return c==='USD'?'USD ($)':c==='GBP'?'GBP (£)':'PKR (₨)'}
+function walletSymbol(c){return c==='USD'?'$':c==='GBP'?'£':'Rs. '}
+function walletMoney(n,c){return walletSymbol(c)+Number(n||0).toLocaleString(c==='PKR'?'en-PK':'en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function walletRatePKR(c){
+ if(c==='PKR')return 1;
+ let r=Number(data.rates?.[c]||0);
+ return r>0?1/r:0;
+}
+function walletConvert(amount,from,to){
+ let a=Number(amount)||0,rf=walletRatePKR(from),rt=walletRatePKR(to);
+ if(!rf||!rt)return null;
+ return a*rf/rt;
+}
+function walletBalances(){
+ let out=Object.fromEntries((data.walletAccounts||[]).map(a=>[a.id,0]));
+ for(const t of (data.walletTx||[])){
+  if(t.type==='incoming')out[t.to]=(out[t.to]||0)+Number(t.amountTo||0);
+  else if(t.type==='outgoing')out[t.from]=(out[t.from]||0)-Number(t.amountFrom||0);
+  else if(t.type==='transfer'){
+   out[t.from]=(out[t.from]||0)-Number(t.amountFrom||0);
+   out[t.to]=(out[t.to]||0)+Number(t.amountTo||0);
+  }
+ }
+ return out;
+}
+function walletAccountOptions(selected){
+ return (data.walletAccounts||[]).map(a=>`<option value="${esc(a.id)}" ${a.id===selected?'selected':''}>${esc(a.name)} · ${a.currency}</option>`).join('');
+}
+function renderWalletFolder(){
+ const acc=data.walletAccounts||[],bal=walletBalances();
+ const totalPKR=acc.reduce((sum,a)=>sum+(Number(bal[a.id]||0)*walletRatePKR(a.currency)),0);
+ const cards=acc.map(a=>`<div class="wallet-hub-card"><small>${esc(a.name)} · ${walletCurrencyLabel(a.currency)}</small><b>${walletMoney(bal[a.id]||0,a.currency)}</b><div class="wallet-hub-note">${a.kind==='custom'?'Custom Wallet':'Wallet Balance'}</div></div>`).join('');
+ const history=(data.walletTx||[]).slice().sort((a,b)=>b.id-a.id).slice(0,30).map(t=>{
+  const linkedTrading=!!(t.linkedType==='trading'||t.linkedTradingId);
+  let label=linkedTrading?(t.type==='outgoing'?'Trading Deposit · ٹریڈنگ میں جمع':'Trading Withdrawal · ٹریڈنگ سے وصولی'):t.type==='incoming'?'Incoming · رقم موصول':t.type==='outgoing'?'Outgoing · رقم بھیجی':'Wallet Transfer · والٹ منتقلی';
+  let detail=linkedTrading?(t.type==='outgoing'?`${esc((acc.find(a=>a.id===t.from)||{}).name||'Wallet')} → ${esc(t.platform||'Trading Account')}`:`${esc(t.platform||'Trading Account')} → ${esc((acc.find(a=>a.id===t.to)||{}).name||'Wallet')}`):t.type==='incoming'?`باہر سے → ${esc((acc.find(a=>a.id===t.to)||{}).name||'Wallet')}`:t.type==='outgoing'?`${esc((acc.find(a=>a.id===t.from)||{}).name||'Wallet')} → باہر`:`${esc((acc.find(a=>a.id===t.from)||{}).name||'')} → ${esc((acc.find(a=>a.id===t.to)||{}).name||'')}`;
+  let amount=t.type==='incoming'?`+${walletMoney(t.amountTo,t.currencyTo)}`:t.type==='outgoing'?`−${walletMoney(t.amountFrom,t.currencyFrom)}`:`−${walletMoney(t.amountFrom,t.currencyFrom)} / +${walletMoney(t.amountTo,t.currencyTo)}`;
+  return `<div class="entry"><div><b>${label}</b><small>${detail} · ${esc(t.date||'')}</small><small>${esc(t.note||'')}${t.rate?` · Conversion rate: ${Number(t.rate).toFixed(5)}`:''}</small></div><div style="text-align:right"><b>${amount}</b><br><small>${t.pkrValue?walletMoney(t.pkrValue,'PKR')+' equivalent':''}</small><br><button class="primary smallbtn" type="button" data-wa-wallet="${t.id}">WhatsApp</button> <button class="danger smallbtn" type="button" data-wallet-tx-delete="${t.id}">صرف یہ انٹری حذف کریں</button></div></div>`;
+ }).join('');
+ $('folderDetail').innerHTML=`<b>💳 Wallets & Money Transfer · والٹس اور رقم کی منتقلی</b>
+ <div class="wallet-hub"><div class="muted">تمام والٹس کی مجموعی مالیت · PKR Equivalent</div><div class="total">${money(totalPKR)}</div><div class="wallet-hub-grid">${cards}</div>
+ <div class="wallet-hub-note">Skrill کا حساب USD میں، Neteller کا حساب GBP میں، جبکہ EasyPaisa، JazzCash اور Bank کا حساب PKR میں ہوگا۔ کرنسی تبدیل کرنے کے لیے محفوظ شدہ تازہ ریٹ درکار ہے۔</div></div>
+ <div class="wallet-hub-form"><h3>＋ Custom Wallet بنائیں</h3><div class="field"><label>Wallet کا نام</label><input id="newWalletName" maxlength="40" placeholder="مثلاً Payoneer یا دوسرا والٹ"></div><div class="field"><label>Currency / کرنسی</label><select id="newWalletCurrency"><option value="PKR">PKR · پاکستانی روپیہ</option><option value="USD">USD · امریکی ڈالر</option><option value="GBP">GBP · برطانوی پاؤنڈ</option><option value="EUR">EUR · یورو</option></select></div><button class="secondary" id="createWallet" style="width:100%">Custom Wallet شامل کریں</button></div>
+ <div class="wallet-hub-form"><h3>⇄ Deposit / Withdrawal / Transfer</h3>
+ <div class="field"><label>لین دین کی قسم</label><select id="walletAction"><option value="incoming">Incoming · رقم وصول ہوئی</option><option value="outgoing">Outgoing · رقم بھیجی</option><option value="transfer">Wallet to Wallet Transfer · ایک والٹ سے دوسرے میں</option></select></div>
+ <div class="field" id="walletFromWrap"><label>From / رقم کس والٹ سے؟</label><select id="walletFrom">${walletAccountOptions(acc[0]?.id)}</select></div>
+ <div class="field" id="walletToWrap"><label>To / رقم کس والٹ میں؟</label><select id="walletTo">${walletAccountOptions(acc[1]?.id||acc[0]?.id)}</select></div>
+ <div class="field"><label>رقم (منتخب From والٹ کی کرنسی میں)</label><input id="walletAmount" type="number" min="0.01" step="0.01" placeholder="رقم درج کریں" inputmode="decimal"></div>
+ <div class="wallet-hub-note" id="walletConversionPreview">رقم اور والٹ منتخب کریں؛ تبدیل شدہ رقم یہاں نظر آئے گی۔</div>
+ <div class="field"><label>تفصیل / Reference (اختیاری)</label><input id="walletNote" maxlength="100" placeholder="مثلاً دوست کو بھیجی، Skrill سے وصول"></div>
+ <div class="field"><label>تاریخ</label><input id="walletDate" type="date" value="${today()}"></div>
+ <button class="primary" id="saveWalletTx" style="width:100%">لین دین محفوظ کریں</button>
+ </div>
+ <div class="wallet-hub-history"><h3>Wallet Activity · آمد و رفت کا ریکارڈ</h3>${history||'<div class="empty">ابھی کوئی والٹ ٹرانزیکشن موجود نہیں</div>'}</div>`;
+ const action=$('walletAction'),from=$('walletFrom'),to=$('walletTo'),amount=$('walletAmount');
+ function updateWalletForm(){
+  let type=action.value,fa=acc.find(a=>a.id===from.value),ta=acc.find(a=>a.id===to.value);
+  $('walletFromWrap').style.display=type==='incoming'?'none':'';
+  $('walletToWrap').style.display=type==='outgoing'?'none':'';
+  if(type==='incoming'){
+   let v=Number(amount.value),p=ta?walletConvert(v,ta.currency,'PKR'):null;
+   $('walletConversionPreview').textContent=ta?`وصولی والٹ: ${ta.name} · رقم ${walletMoney(v,ta.currency)}${p!==null?' · PKR equivalent '+money(p):' · PKR ریٹ دستیاب نہیں'}`:'';
+  }else if(type==='outgoing'){
+   let v=Number(amount.value),p=fa?walletConvert(v,fa.currency,'PKR'):null;
+   $('walletConversionPreview').textContent=fa?`ادائیگی والٹ: ${fa.name} · رقم ${walletMoney(v,fa.currency)}${p!==null?' · PKR equivalent '+money(p):' · PKR ریٹ دستیاب نہیں'}`:'';
+  }else{
+   let v=Number(amount.value),converted=fa&&ta?walletConvert(v,fa.currency,ta.currency):null;
+   $('walletConversionPreview').textContent=fa&&ta?`${walletMoney(v,fa.currency)} → ${converted===null?'ریٹ دستیاب نہیں':walletMoney(converted,ta.currency)} · PKR value: ${walletConvert(v,fa.currency,'PKR')===null?'N/A':money(walletConvert(v,fa.currency,'PKR'))}`:'';
+  }
+ }
+ [action,from,to,amount].forEach(el=>el.addEventListener('change',updateWalletForm));
+ amount.addEventListener('input',updateWalletForm);updateWalletForm();
+ $('createWallet').onclick=()=>{
+  let name=$('newWalletName').value.trim(),currency=$('newWalletCurrency').value;
+  if(!name){alert('Custom Wallet کا نام لکھیں');return}
+  if(acc.some(a=>a.name.toLowerCase()===name.toLowerCase())){alert('یہ Wallet پہلے سے موجود ہے');return}
+  data.walletAccounts.push({id:'custom_'+Date.now(),name,currency,kind:'custom'});save();
+ };
+ $('saveWalletTx').onclick=()=>{
+  let type=action.value,fa=acc.find(a=>a.id===from.value),ta=acc.find(a=>a.id===to.value),v=Number(amount.value);
+  if(!(v>0)){alert('درست رقم درج کریں');return}
+  if(type==='incoming'&&!ta){alert('وصولی والا والٹ منتخب کریں');return}
+  if(type==='outgoing'&&!fa){alert('رقم بھیجنے والا والٹ منتخب کریں');return}
+  if(type==='transfer'&&(!fa||!ta||fa.id===ta.id)){alert('دو مختلف والٹس منتخب کریں');return}
+  let sourceAccount=type==='incoming'?ta:fa;
+  let converted=type==='transfer'?walletConvert(v,fa.currency,ta.currency):v;
+  let pkr=walletConvert(v,sourceAccount.currency,'PKR');
+  if(converted===null||pkr===null){alert('Currency rate دستیاب نہیں۔ پہلے Currency ٹیب سے ریٹ اپ ڈیٹ کریں۔');return}
+  if(type==='outgoing'&&Number(bal[fa.id]||0)<v){if(!confirm('اس والٹ کا موجودہ بیلنس کم ہے۔ کیا پھر بھی Outgoing ریکارڈ کرنا ہے؟'))return}
+  if(type==='transfer'&&Number(bal[fa.id]||0)<v){if(!confirm('From والٹ کا بیلنس کم ہے۔ کیا پھر بھی منتقلی ریکارڈ کرنی ہے؟'))return}
+  data.walletTx.push({id:Date.now()+Math.floor(Math.random()*10000),type,from:type==='incoming'?null:fa.id,to:type==='outgoing'?null:(type==='incoming'?ta.id:ta.id),amountFrom:type==='incoming'?0:v,amountTo:type==='outgoing'?0:(type==='incoming'?v:Number(converted.toFixed(2))),currencyFrom:type==='incoming'?null:fa.currency,currencyTo:type==='outgoing'?null:(type==='incoming'?ta.currency:ta.currency),pkrValue:Number(pkr.toFixed(2)),rate:type==='transfer'?v/converted:null,date:$('walletDate').value||today(),note:$('walletNote').value.trim()});
+  save();
+ };
+ $('folderDetail').querySelectorAll('[data-wallet-tx-delete]').forEach(btn=>btn.onclick=()=>{
+  const id=String(btn.dataset.walletTxDelete);
+  const tx=(data.walletTx||[]).find(x=>String(x.id)===id);
+  if(!tx)return;
+  const linked=(data.tradingTx||[]).find(t=>String(t.walletTxId|| (Number(t.id)+1))===id);
+  const msg=linked?'یہ Trading Deposit/Withdrawal سے منسلک انٹری ہے۔ حذف کرنے سے صرف یہی انٹری اور اس کا متعلقہ Trading ریکارڈ ختم ہوگا۔ باقی ڈیٹا محفوظ رہے گا۔':'کیا صرف یہ Wallet انٹری حذف کرنی ہے؟ باقی تمام ڈیٹا محفوظ رہے گا۔';
+  if(!confirm(msg))return;
+  data.walletTx=(data.walletTx||[]).filter(x=>String(x.id)!==id);
+  if(linked){data.tradingTx=(data.tradingTx||[]).filter(t=>t!==linked);const otherId=String(linked.walletTxId|| (Number(linked.id)+1));data.walletTx=(data.walletTx||[]).filter(x=>String(x.id)!==otherId);}
+  save();renderWalletFolder();
+ });
+}
+
+
+// Marital Life photo vault: image files are stored as Blobs in IndexedDB,
+// independent of the phone gallery's original files.
+const maritalSelectedFiles = new Map();
+let maritalPhotoDbPromise;
+function maritalPhotoDB(){
+ if(!('indexedDB' in window)) return Promise.reject(new Error('اس براؤزر میں محفوظ فوٹو اسٹوریج دستیاب نہیں۔'));
+ if(!maritalPhotoDbPromise) maritalPhotoDbPromise=new Promise((resolve,reject)=>{
+  const req=indexedDB.open('FinanceBudgetMaritalPhotos',1);
+  req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('photos'))db.createObjectStore('photos',{keyPath:'id'});};
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('Database error'));
+ });
+ return maritalPhotoDbPromise;
+}
+async function maritalPhotoGet(id){
+ const db=await maritalPhotoDB();return new Promise((resolve,reject)=>{const r=db.transaction('photos','readonly').objectStore('photos').get(id);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error);});
+}
+async function maritalPhotoPut(record){
+ const db=await maritalPhotoDB();return new Promise((resolve,reject)=>{const r=db.transaction('photos','readwrite').objectStore('photos').put(record);r.onsuccess=()=>resolve();r.onerror=()=>reject(r.error);});
+}
+async function maritalPhotoDelete(id){
+ const db=await maritalPhotoDB();return new Promise((resolve,reject)=>{const r=db.transaction('photos','readwrite').objectStore('photos').delete(id);r.onsuccess=()=>resolve();r.onerror=()=>reject(r.error);});
+}
+function maritalPhotoId(index){return 'marital-item-'+index;}
+async function renderMaritalLifeGallery(){
+ const box=$('folderDetail');
+ const items=folderData.maritalLife.items;
+ box.innerHTML=`<b>${esc(folderData.maritalLife.title)}</b>
+ <div class="muted" style="margin-top:7px">ہر آئٹم کے سامنے تصویر منتخب کریں، پھر Save دبائیں۔ تصویر ایپ کے اندر محفوظ ہوگی۔</div>
+ <div class="marital-photo-list" id="maritalPhotoList">${items.map((item,index)=>`
+  <section class="marital-photo-card" data-marital-index="${index}">
+   <div class="marital-photo-title">${index+1}. ${esc(item)}</div>
+   <div class="marital-photo-preview-wrap" id="maritalPreview-${index}"><div class="marital-photo-status">تصویر لوڈ ہو رہی ہے…</div></div>
+   <div class="marital-photo-actions">
+    <label class="marital-add" for="maritalFile-${index}">＋ Add Picture</label>
+    <input class="marital-photo-input" id="maritalFile-${index}" type="file" accept="image/*" capture="environment" data-index="${index}">
+    <button type="button" class="marital-save" data-save-photo="${index}" disabled>Save</button>
+    <button type="button" class="marital-delete" data-delete-photo="${index}" disabled>Delete</button>
+   </div>
+   <div class="marital-photo-status" id="maritalStatus-${index}">ابھی کوئی تصویر محفوظ نہیں</div>
+  </section>`).join('')}</div>`;
+ for(let index=0;index<items.length;index++){
+  const id=maritalPhotoId(index), preview=$('maritalPreview-'+index), del=box.querySelector(`[data-delete-photo="${index}"]`);
+  try{
+   const record=await maritalPhotoGet(id);
+   if(record){
+    const url=URL.createObjectURL(record.blob);
+    preview.innerHTML=`<img class="marital-photo-preview" src="${url}" alt="Saved picture">`;
+    $('maritalStatus-'+index).textContent='تصویر ایپ میں محفوظ ہے';
+    del.disabled=false;
+   }else preview.innerHTML='<div class="marital-photo-status">ابھی کوئی تصویر محفوظ نہیں</div>';
+  }catch(e){preview.innerHTML='<div class="marital-photo-status">تصویر اسٹوریج نہیں کھل سکی</div>';}
+ }
+ box.querySelectorAll('.marital-photo-input').forEach(input=>input.addEventListener('change',()=>{
+  const f=input.files&&input.files[0],index=Number(input.dataset.index);
+  if(!f)return;
+  if(!f.type.startsWith('image/')){alert('صرف تصویر منتخب کریں۔');input.value='';return;}
+  maritalSelectedFiles.set(index,f);
+  const url=URL.createObjectURL(f);
+  $('maritalPreview-'+index).innerHTML=`<img class="marital-photo-preview" src="${url}" alt="Selected picture">`;
+  $('maritalStatus-'+index).textContent='تصویر منتخب ہے — محفوظ کرنے کے لیے Save دبائیں۔';
+  box.querySelector(`[data-save-photo="${index}"]`).disabled=false;
+ }));
+ box.querySelectorAll('[data-save-photo]').forEach(btn=>btn.addEventListener('click',async()=>{
+  const index=Number(btn.dataset.savePhoto),file=maritalSelectedFiles.get(index);if(!file)return;
+  btn.disabled=true;btn.textContent='Saving…';
+  try{
+   await maritalPhotoPut({id:maritalPhotoId(index),name:file.name,type:file.type,blob:file,savedAt:new Date().toISOString()});
+   maritalSelectedFiles.delete(index);
+   $('maritalStatus-'+index).textContent='تصویر کامیابی سے ایپ میں محفوظ ہوگئی';
+   box.querySelector(`[data-delete-photo="${index}"]`).disabled=false;
+   btn.textContent='Saved';
+   if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+  }catch(e){alert('تصویر محفوظ نہیں ہو سکی۔ ممکن ہے فون کی اسٹوریج بھر گئی ہو۔');btn.disabled=false;btn.textContent='Save';}
+ }));
+ box.querySelectorAll('[data-delete-photo]').forEach(btn=>btn.addEventListener('click',async()=>{
+  const index=Number(btn.dataset.deletePhoto);
+  if(!confirm('کیا آپ یہ تصویر ایپ سے مستقل ڈیلیٹ کرنا چاہتے ہیں؟'))return;
+  try{await maritalPhotoDelete(maritalPhotoId(index));maritalSelectedFiles.delete(index);$('maritalPreview-'+index).innerHTML='<div class="marital-photo-status">ابھی کوئی تصویر محفوظ نہیں</div>';$('maritalStatus-'+index).textContent='تصویر ایپ سے ڈیلیٹ ہوگئی';btn.disabled=true;const save=box.querySelector(`[data-save-photo="${index}"]`);save.disabled=true;save.textContent='Save';const input=$('maritalFile-'+index);input.value='';}
+  catch(e){alert('تصویر ڈیلیٹ نہیں ہو سکی۔');}
+ }));
+}
+
+function renderFolders(){
+ const b=tradingBalances();
+ $('folderGrid').innerHTML=Object.entries(folderData).map(([k,v])=>{
+   if(k==='wallets'){let wb=walletBalances(),total=(data.walletAccounts||[]).reduce((sum,a)=>sum+Number(wb[a.id]||0)*walletRatePKR(a.currency),0);return `<button type="button" class="folder-tile ${k===activeFolder?'selected':''}" data-folder="${k}"><strong>${esc(v.title)}</strong><small>Wallet total: <b class="pos">${money(total)}</b><br>Skrill USD · Neteller GBP · Custom Wallet</small></button>`}
+   if(k==='trading'){let total=Object.values(b).reduce((a,n)=>a+n,0);return `<button type="button" class="folder-tile ${k===activeFolder?'selected':''}" data-folder="${k}"><strong>${esc(v.title)}</strong><small>Balance: <b class="${total>=0?'pos':'neg'}">${usd(total)}</b><br>Deposit · Withdrawal</small></button>`}
+   let bs=(data.budgets||[]).filter(x=>x.folder===k), txs=data.tx.filter(t=>t.folder===k);
+   let total=bs.reduce((a,x)=>a+Number(x.amount||0),0), spent=txs.filter(t=>t.type==='expense').reduce((a,t)=>a+Number(t.amount||0),0), left=total-spent;
+   let names=[...new Set(bs.map(x=>(x.name||x.note||'').trim()).filter(Boolean))];
+   let loanBanner='';
+   if(k==='personal'){
+     let {toReceive,toPay}=personalLoanTotals();
+     loanBanner=`<br><b style="color:#be185d">ادھار وصول: ${money(toReceive)} · ادا کرنا: ${money(toPay)}</b>`;
+   }
+   return `<button type="button" class="folder-tile ${k===activeFolder?'selected':''}" data-folder="${k}"><strong>${esc(v.title)}</strong><small>${names.length?`Budget: ${esc(names[names.length-1])}<br>`:''}Remaining: <b class="${left>=0?'pos':'neg'}">${money(left)}</b><br>Total ${money(total)} · Spent ${money(spent)}${loanBanner}</small></button>`;
+ }).join('');
+ const trading=activeFolder==='trading',walletFolder=activeFolder==='wallets';
+ $('budgetPanel').style.display=(trading||walletFolder)?'none':'';
+ $('normalEntryCard').style.display=(trading||walletFolder)?'none':'';
+ if(walletFolder){renderWalletFolder();return}
+ if(trading){renderTradingFolder();return}
+ let entries=data.tx.filter(t=>t.folder===activeFolder), spends=entries.filter(t=>t.type==='expense').reduce((a,t)=>a+Number(t.amount||0),0);
+ let contributions=(data.budgets||[]).filter(x=>x.folder===activeFolder), contributed=contributions.reduce((a,x)=>a+Number(x.amount||0),0), remaining=contributed-spends;
+ let months=[...new Set([...contributions.map(x=>(x.date||'').slice(0,7)),...entries.filter(t=>t.type==='expense').map(t=>(t.date||'').slice(0,7))].filter(Boolean))].sort().reverse();
+ let monthly=months.map(m=>{let add=contributions.filter(x=>(x.date||'').startsWith(m)).reduce((a,x)=>a+Number(x.amount||0),0),spent=entries.filter(t=>t.type==='expense'&&(t.date||'').startsWith(m)).reduce((a,t)=>a+Number(t.amount||0),0);return `<div class="rate"><span>${m} · Budget ${money(add)} · Spent ${money(spent)}</span><b class="${add-spent>=0?'pos':'neg'}">${money(add-spent)}</b></div>`}).join('');
+ let personalLoanBanner='';
+ if(activeFolder==='personal'){
+   let {toReceive,toPay}=personalLoanTotals();
+   personalLoanBanner=`<div style="margin-top:9px;padding:11px;border:1px solid #f9a8d4;border-radius:12px;background:#fdf2f8;color:#9d174d"><b>🤝 Personal Udhaar · ادھار کا حساب</b><div class="grid" style="margin-top:8px"><div><small>وصول کرنا ہے</small><b style="display:block;color:#047857">${money(toReceive)}</b></div><div><small>ادا کرنا ہے</small><b style="display:block;color:#be123c">${money(toPay)}</b></div></div></div>`;
+ }
+ if(activeFolder==='maritalLife'){renderMaritalLifeGallery();$('budgetFolder').value=activeFolder;return;}
+ $('folderDetail').innerHTML=`<b>${esc(folderData[activeFolder].title)}</b>${personalLoanBanner}<div class="muted" style="margin-top:5px">Budget Name: ${esc([...new Set(contributions.map(x=>(x.name||x.note||'').trim()).filter(Boolean))].slice(-1)[0]||'Not set')}</div><div class="grid" style="margin-top:10px"><div class="wallet"><small>Total Budget Added</small><b>${money(contributed)}</b></div><div class="wallet"><small>Total Spent</small><b class="neg">${money(spends)}</b></div><div class="wallet" style="grid-column:1/-1"><small>Remaining Budget · Carry Forward</small><b class="${remaining>=0?'pos':'neg'}">${money(remaining)}</b></div></div><div class="muted" style="margin-top:12px">Monthly History · پچھلے مہینوں کا ریکارڈ</div><div class="budget-history">${monthly||'<div class="empty">ابھی بجٹ ہسٹری موجود نہیں</div>'}</div><div style="margin-top:12px">${folderData[activeFolder].items.map(i=>`<span class="item-chip">${esc(i)}</span>`).join('')}</div><div class="muted" style="margin-top:9px">${entries.length} transactions</div>${entries.slice().sort((a,b)=>b.id-a.id).slice(0,6).map(t=>`<div class="rate"><span>${esc(t.item||t.note||'Entry')} · ${esc(t.date||'')} · ${t.type==='deposit'?'سے '+esc(t.from||''):'میں '+esc(t.to||'')}</span><b class="${t.type==='expense'?'neg':'pos'}">${t.type==='expense'?'−':'+'}${money(t.amount)}</b></div>`).join('')}`;
+ $('budgetFolder').value=activeFolder;
+}
+$('txFolder').onchange=()=>{const k=$('txFolder').value;if(k==='income'||k==='dailyProfit')$('txType').value='income';else if(k==='expenses'||k==='dailyLoss'||k==='personalExperience'||k==='maritalLife')$('txType').value='expense';updateFolderItems();};
+function selectBudgetFolder(k){activeFolder=k;$('txFolder').value=activeFolder;if(activeFolder==='income'||activeFolder==='dailyProfit')$('txType').value='income';else if(activeFolder==='expenses'||activeFolder==='dailyLoss'||activeFolder==='personalExperience'||activeFolder==='maritalLife')$('txType').value='expense';updateFolderItems();}
+$('folderGrid').addEventListener('click',e=>{let b=e.target.closest('[data-folder]');if(!b)return;selectBudgetFolder(b.dataset.folder);});
+
+const money=n=>'Rs. '+Number(n||0).toLocaleString('en-PK',{maximumFractionDigits:2});
+const today=()=>{let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+addWalletOptions();
+$('txDate').value=today();$('loanDate').value=today();
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function balances(){let b=Object.fromEntries(accounts.map(a=>[a,Number(data.walletOpening?.[a]||0)]));for(const t of data.tx){let n=Number(t.amount)||0;if(t.type==='income')b[t.account]+=n;else if(t.type==='expense')b[t.account]-=n;else if(t.type==='transfer'){b[t.account]-=n;b[t.to]+=n}}/* Trading deposits and withdrawals are already reflected in walletTx/walletBalances. Do not apply tradingTx to this ledger again, or the dashboard total will double-count them. */return b}
+// Dashboard bridge: legacy/manual transactions entered against Neteller or Skrill are stored in data.tx (GBP/USD), while the wallet ledger stores native wallet transactions. Include those manual entries in the PKR dashboard summary without changing the original-currency wallet cards or double-counting trading records.
+function dashboardWalletBalances(){const out=walletBalances();const ids={Neteller:'neteller',Skrill:'skrill',JazzCash:'jazzcash',Easypaisa:'easypaisa',Bank:'bank'};for(const t of (data.tx||[])){const fromId=ids[t.account],toId=ids[t.to];const fromAcc=(data.walletAccounts||[]).find(a=>a.id===fromId),toAcc=(data.walletAccounts||[]).find(a=>a.id===toId);const n=Number(t.amount)||0;if(!n)continue;if(t.type==='income'&&fromAcc)out[fromId]=(out[fromId]||0)+n;else if(t.type==='expense'&&fromAcc)out[fromId]=(out[fromId]||0)-n;else if(t.type==='transfer'){if(fromAcc)out[fromId]=(out[fromId]||0)-n;if(toAcc){const converted=walletConvert(n,fromAcc?.currency||'PKR',toAcc.currency);if(converted!==null)out[toId]=(out[toId]||0)+converted;}}}return out;}
+function totals(){let inc=data.tx.filter(t=>t.type==='income').reduce((s,t)=>s+ +t.amount,0),exp=data.tx.filter(t=>t.type==='expense').reduce((s,t)=>s+ +t.amount,0);return{inc,exp,b:inc-exp}}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function txLabel(t){return t.note||({income:'آمدنی',expense:'خرچہ',transfer:'اکاؤنٹ منتقلی'}[t.type])}
+function txHtml(t){return `<div class="entry"><div style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" class="tx-select" value="${esc(t.id)}" aria-label="یہ انٹری منتخب کریں" style="width:18px;height:18px;margin-top:3px"><div><b>${esc(txLabel(t))}</b><small>${esc(t.date)} · ${esc(t.account)}${t.type==='transfer'?' → '+esc(t.to):''}${t.folder?' · '+esc(folderData[t.folder]?.title||t.folder):''}${t.item?' · '+esc(t.item):''}</small></div></div><div style="text-align:right"><b class="${t.type==='expense'?'neg':t.type==='income'?'pos':'pos'}">${t.type==='expense'?'−':t.type==='income'?'+':'⇄'} ${money(t.amount)}</b><br><button class="primary smallbtn" data-wa="${t.id}" type="button">WhatsApp</button> <button class="danger smallbtn" data-del="${t.id}">Delete</button></div></div>`}
+function render(){let z=totals(),b=balances(),dashboardWB=dashboardWalletBalances();let walletTotal=(data.walletAccounts||[]).reduce((sum,a)=>sum+Number(dashboardWB[a.id]||0)*walletRatePKR(a.currency),0);
+const ledgerNames=new Set(['Easypaisa','JazzCash','Bank','Neteller','Skrill']);$('total').textContent=money(accounts.filter(a=>!ledgerNames.has(a)).reduce((sum,a)=>sum+Number(b[a]||0),0)+walletTotal);$('income').textContent=money(z.inc);$('expense').textContent=money(z.exp);
+const dailyProfitPKR=(data.tx||[]).filter(t=>t.folder==='dailyProfit').reduce((s,t)=>s+Number(t.amount||0),0);
+const dailyLossPKR=(data.tx||[]).filter(t=>t.folder==='dailyLoss').reduce((s,t)=>s+Number(t.amount||0),0);
+const gbpRate=Number(data.rates?.GBP||0);
+$('dailyProfitPKR').textContent=money(dailyProfitPKR);$('dailyLossPKR').textContent=money(dailyLossPKR);
+$('dailyProfitGBP').textContent=gbpRate>0?'GBP: £ '+(dailyProfitPKR*gbpRate).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2}):'GBP: ریٹ دستیاب نہیں';
+$('dailyLossGBP').textContent=gbpRate>0?'GBP: £ '+(dailyLossPKR*gbpRate).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2}):'GBP: ریٹ دستیاب نہیں';
+const wb=dashboardWB,walletIdByName={'Easypaisa':'easypaisa','JazzCash':'jazzcash','Bank':'bank','Neteller':'neteller','Skrill':'skrill'};$('wallets').innerHTML=accounts.map(a=>{let wid=walletIdByName[a],walletAcc=(data.walletAccounts||[]).find(x=>x.id===wid);let shown=walletAcc?Number(wb[wid]||0):b[a];let rate=walletAcc?walletRatePKR(walletAcc.currency):1;let display=walletAcc?(rate>0?money(shown*rate):walletMoney(shown,walletAcc.currency)):money(shown);let sub=walletAcc&&walletAcc.currency!=='PKR'?(rate>0?'PKR Equivalent':'اصل کرنسی · ریٹ دستیاب نہیں'):'کلک کرکے بیلنس شامل کریں';return `<button type="button" class="wallet wallet-select" data-wallet="${a}" style="text-align:left;color:inherit;width:100%"><small>${a==='Cash'?'نقد · ':a==='Bank'?'بینک · ':''}${a} · ${sub}</small><b>${display}</b></button>`}).join('');
+let latest=[...data.tx].sort((a,b)=>b.id-a.id).slice(0,5);$('recent').innerHTML=latest.length?latest.map(txHtml).join(''):'<div class="empty">ابھی کوئی ریکارڈ نہیں</div>';
+let f=$('filter').value,all=[...data.tx].filter(t=>f==='all'||t.type===f||(f==='folder'&&t.folder)).sort((a,b)=>b.id-a.id);$('allTx').innerHTML=all.length?all.map(txHtml).join(''):'<div class="empty">ریکارڈ موجود نہیں</div>';
+renderLoans();if($('folderGrid'))renderFolders();if($('deleteSelectedTx'))updateSelectedTxCount()}
+function addTransaction(t){data.tx.push({...t,id:Date.now()+Math.floor(Math.random()*10000)});save()}
+$('wallets').addEventListener('click',e=>{let tile=e.target.closest('[data-wallet]');if(!tile)return;$('walletBalanceAccount').value=tile.dataset.wallet;$('walletBalanceAmount').focus();});
+$('saveWalletBalance').onclick=()=>{let account=$('walletBalanceAccount').value,amount=Number($('walletBalanceAmount').value);if(!(amount>0)){alert('درست بیلنس درج کریں');return}data.walletOpening=data.walletOpening||{};data.walletOpening[account]=Number(data.walletOpening[account]||0)+amount;save();$('walletBalanceAmount').value='';alert(account+' balance updated successfully')};
+$('addBudget').onclick=()=>{let folder=$('budgetFolder').value,amount=Number($('budgetAmount').value);if(!(amount>0)){alert('Please enter a valid budget amount');return}data.budgets=data.budgets||[];data.budgets.push({id:Date.now()+Math.floor(Math.random()*10000),folder,name:$('budgetName').value.trim(),amount,date:$('budgetDate').value||today(),note:$('budgetNote').value.trim()});$('budgetName').value='';$('budgetAmount').value='';$('budgetNote').value='';save();alert('Budget saved successfully')};
+$('budgetDate').value=today();
+$('txType').onchange=()=>{$('toWrap').style.display=$('txType').value==='transfer'?'block':'none'};
+$('addTx').onclick=()=>{let n=Number($('txAmount').value),type=$('txType').value,account=$('txAccount').value,to=$('txTo').value;if(!(n>0)){alert('درست رقم درج کریں');return}if(type==='transfer'&&account===to){alert('دونوں اکاؤنٹس مختلف منتخب کریں');return}addTransaction({type,amount:n,account,to,folder:$('txFolder').value,item:$('txItem').value,note:$('txNote').value.trim()||(type==='transfer'?'اکاؤنٹ منتقلی':type==='income'?'آمدنی':'خرچہ'),date:$('txDate').value||today()});$('txAmount').value='';$('txNote').value='';};
+$('filter').onchange=render;
+function updateSelectedTxCount(){const n=document.querySelectorAll('#allTx .tx-select:checked').length;const b=$('deleteSelectedTx');if(b)b.textContent=`منتخب انٹریاں حذف کریں (${n})`;if(b)b.disabled=n===0;}
+$('allTx').addEventListener('change',e=>{if(e.target.classList.contains('tx-select'))updateSelectedTxCount()});
+$('deleteSelectedTx').onclick=()=>{const ids=[...document.querySelectorAll('#allTx .tx-select:checked')].map(x=>String(x.value));if(!ids.length)return;if(!confirm(`کیا آپ صرف منتخب ${ids.length} انٹریاں حذف کرنا چاہتے ہیں؟ باقی تمام ڈیٹا محفوظ رہے گا۔`))return;data.tx=data.tx.filter(t=>!ids.includes(String(t.id)));save();updateSelectedTxCount();};
+document.addEventListener('click',e=>{let id=e.target.dataset.del;if(id&&confirm('Delete this entry?')){data.tx=data.tx.filter(t=>String(t.id)!==id);save()}});
+async function shareTransactionWhatsApp(id){
+ const t=data.tx.find(x=>String(x.id)===String(id));if(!t)return;
+ const type=t.type==='income'?'آمدنی / Income':t.type==='expense'?'خرچہ / Expense':'اکاؤنٹ منتقلی / Transfer';
+ const lines=['FINANCE BUDGET · TRANSACTION',type,'رقم: '+money(t.amount),'تاریخ: '+(t.date||''),'اکاؤنٹ: '+(t.account||'')+(t.type==='transfer'?' → '+(t.to||''):''),'فولڈر: '+(folderData[t.folder]?.title||t.folder||'-'),'مد / تفصیل: '+(t.item||t.note||'-'),t.note&&t.item?'نوٹ: '+t.note:'','Generated from Finance Budget'];
+ const message=lines.filter(Boolean).join('\\n');
+ try{
+  const canvas=document.createElement('canvas');canvas.width=1000;canvas.height=700;
+  const c=canvas.getContext('2d');c.fillStyle='#f1f5f9';c.fillRect(0,0,1000,700);
+  const g=c.createLinearGradient(0,0,1000,700);g.addColorStop(0,'#064e3b');g.addColorStop(1,'#123b57');c.fillStyle=g;c.fillRect(0,0,1000,190);
+  c.fillStyle='#ffffff';c.font='bold 48px Arial';c.fillText('FINANCE BUDGET',55,82);
+  c.font='26px Arial';c.fillStyle='#d1fae5';c.fillText('TRANSACTION RECEIPT',58,130);
+  c.fillStyle='#ffffff';c.fillRect(45,220,910,420);
+  c.fillStyle='#0f172a';c.font='bold 34px Arial';c.fillText(type,85,285);
+  const rows=[['Amount',money(t.amount)],['Date',t.date||'-'],['Account',t.account||'-'],['Transfer To',t.type==='transfer'?(t.to||'-'):'-'],['Folder',folderData[t.folder]?.title||t.folder||'-'],['Item',t.item||'-'],['Note',t.note||'-']];
+  let y=350;for(const [label,value] of rows){c.fillStyle='#64748b';c.font='24px Arial';c.fillText(label,90,y);c.fillStyle='#0f172a';c.font='bold 25px Arial';c.fillText(String(value).slice(0,48),390,y);y+=42;}
+  c.fillStyle='#64748b';c.font='18px Arial';c.fillText('Saved transaction · Finance Budget',85,680);
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('Image creation failed');
+  const file=new File([blob],'Finance-Budget-Transaction.png',{type:'image/png'});
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Finance Budget Transaction',text:message});return}
+  if(navigator.share){await navigator.share({title:'Finance Budget Transaction',text:message});return}
+  window.open('https://wa.me/?text='+encodeURIComponent(message),'_blank');
+ }catch(err){if(err&&err.name==='AbortError')return;window.open('https://wa.me/?text='+encodeURIComponent(message),'_blank')}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-wa]');if(b){shareTransactionWhatsApp(b.dataset.wa)}});
+function shareTextWhatsApp(message){const url='https://wa.me/?text='+encodeURIComponent(message);window.open(url,'_blank')}
+function shareWalletWhatsApp(id){const t=(data.walletTx||[]).find(x=>String(x.id)===String(id));if(!t)return;const acc=data.walletAccounts||[],from=acc.find(a=>a.id===t.from),to=acc.find(a=>a.id===t.to);const msg=['FINANCE BUDGET · WALLET TRANSACTION',t.linkedType==='trading'?(t.type==='outgoing'?'Trading Deposit':'Trading Withdrawal'):t.type==='transfer'?'Wallet Transfer':t.type==='incoming'?'Incoming':'Outgoing',`From: ${t.type==='outgoing'?(from?from.name+' ('+from.currency+')':(t.platform||'External')):(t.platform||'External')}`,`To: ${t.type==='incoming'?(to?to.name+' ('+to.currency+')':(t.platform||'External')):(to?to.name+' ('+to.currency+')':'External')}`,`Trading amount: ${t.platformAmount?currencyMoney(t.platformAmount,t.platformCurrency||'USD'):'-'}`,`Amount sent: ${t.amountFrom?walletMoney(t.amountFrom,t.currencyFrom):'-'}`,`Amount received: ${t.amountTo?walletMoney(t.amountTo,t.currencyTo):'-'}`,`PKR equivalent: ${t.pkrValue?money(t.pkrValue):'-'}`,`Date: ${t.date||'-'}`,`Note: ${t.note||'-'}`].join('\n');shareTextWhatsApp(msg)}
+function shareTradingWhatsApp(id){const t=(data.tradingTx||[]).find(x=>String(x.id)===String(id));if(!t)return;const msg=['FINANCE BUDGET · TRADING TRANSACTION',`${t.platform} · ${t.currency||'USD'}`,t.type==='deposit'?'Deposit':'Withdrawal',`Amount: ${currencyMoney(t.amount,t.currency||'USD')}`,`Wallet: ${t.from||t.to||'-'}`,`PKR equivalent: ${money(t.pkr||0)}`,`Date: ${t.date||'-'}`,`Rate: ${t.rate||'-'}`].join('\n');shareTextWhatsApp(msg)}
+document.addEventListener('click',e=>{const w=e.target.closest('[data-wa-wallet]');if(w)shareWalletWhatsApp(w.dataset.waWallet);const t=e.target.closest('[data-wa-trading]');if(t)shareTradingWhatsApp(t.dataset.waTrading)});
+
+document.querySelectorAll('nav button').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===btn));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===btn.dataset.tab));if(btn.dataset.tab==='videovault')renderVideoVaults();if(btn.dataset.tab==='folderlock')renderLockedFolders();});
+async function fetchRates(){ $('rateInfo').textContent='تازہ آن لائن ریٹ حاصل کیا جا رہا ہے…';try{let r=await fetch('https://open.er-api.com/v6/latest/PKR',{cache:'no-store'});if(!r.ok)throw Error('Network');let j=await r.json();if(j.result!=='success'||!j.rates||!Number(j.rates.USD))throw Error('Rate API');data.rates=j.rates;data.rateDate=j.time_last_update_utc||new Date().toISOString();data.rateFetchedAt=new Date().toISOString();localStorage.setItem(KEY,JSON.stringify(data));showRates();convert();updateTradePKR();if(activeFolder==='wallets')renderWalletFolder();}catch(e){showRates();updateTradePKR();if(activeFolder==='wallets')renderWalletFolder();$('rateInfo').textContent=data.rates?'انٹرنیٹ دستیاب نہیں — آخری محفوظ شدہ ریٹ استعمال ہو رہا ہے۔':'ریٹ حاصل نہیں ہو سکا؛ انٹرنیٹ چیک کریں۔'}}
+function showRates(){let rates=data.rates;if(!rates){$('rateList').textContent='ریٹس ابھی دستیاب نہیں';return}let names={USD:'امریکی ڈالر',GBP:'برطانوی پاؤنڈ',EUR:'یورو',AED:'اماراتی درہم',SAR:'سعودی ریال',INR:'بھارتی روپیہ',CAD:'کینیڈین ڈالر',AUD:'آسٹریلین ڈالر',CNY:'چینی یوآن',JPY:'جاپانی ین',TRY:'ترک لیرا'};$('rateList').innerHTML=Object.keys(names).map(c=>{let pk=1/(rates[c]||0);return `<div class="rate"><span>${c} · ${names[c]}</span><b>${money(pk)}</b></div>`}).join('');$('rateInfo').textContent='API کا آخری ریٹ: '+(data.rateDate?(Number.isNaN(Date.parse(data.rateDate))?data.rateDate:new Date(data.rateDate).toLocaleString('ur-PK')):'وقت دستیاب نہیں')+(navigator.onLine?' · آن لائن ریٹ':' · محفوظ شدہ آف لائن ریٹ')+' · بینک/ایکسچینج کا اصل ریٹ مختلف ہو سکتا ہے';}
+function convert(){let c=$('currencyCode').value,n=Number($('foreignAmount').value)||0,r=data.rates?.[c];let pk=r?1/r:null;$('converted').textContent=pk?money(n*pk):'Rs. --';if(pk)$('rateInfo').textContent=`1 ${c} ≈ ${money(pk)} · `+(data.rateDate?new Date(data.rateDate).toLocaleString():'ریٹ کا وقت نامعلوم');return pk?n*pk:null}
+$('convert').onclick=convert;$('refreshRates').onclick=fetchRates;$('currencyCode').onchange=convert;$('foreignAmount').oninput=convert;
+$('recordConversion').onclick=()=>{let value=convert();if(!(value>0)){alert('پہلے لائیو ریٹ حاصل کریں');return}if(!confirm(`${money(value)} کو ${$('targetWallet').value} میں آمدنی کے طور پر درج کرنا ہے؟ صرف حقیقی وصولی کی صورت میں ہاں کریں۔`))return;addTransaction({type:'income',amount:Number(value.toFixed(2)),account:$('targetWallet').value,note:`Currency conversion: ${$('foreignAmount').value} ${$('currencyCode').value}`,date:today()});alert('رقم والٹ میں درج ہوگئی۔')};
+function loanOutstanding(l){let paid=data.repay.filter(r=>r.loanId===l.id).reduce((s,r)=>s+Number(r.amount),0);return Math.max(0,Number(l.amount)-paid)}
+function personalLoanTotals(){
+ // Combine formal loan records with older entries made directly in the Personal/Udhaar folder.
+ // Older entries may store the Urdu category in either item or note, depending on app version.
+ const loans=Array.isArray(data.loans)?data.loans:[];
+ const tx=Array.isArray(data.tx)?data.tx:[];
+ const reps=Array.isArray(data.repay)?data.repay:[];
+ const amountOf=x=>Number(x.amount||0);
+ const sameDate=(a,b)=>(a.date||'')===(b.date||'');
+ const hasText=(t,phrase)=>String(t.item||'').includes(phrase)||String(t.note||'').includes(phrase);
+ let toReceive=loans.filter(l=>l.type==='gave').reduce((s,l)=>s+loanOutstanding(l),0);
+ let toPay=loans.filter(l=>l.type==='took').reduce((s,l)=>s+loanOutstanding(l),0);
+ // Include old folder entries not already represented by a formal loan record.
+ const legacyGiven=tx.filter(t=>t.type==='expense' && hasText(t,'کسی کو ادھار دیا') && (!t.folder||t.folder==='personal'));
+ const legacyTaken=tx.filter(t=>t.type==='income' && hasText(t,'کسی سے ادھار لیا') && (!t.folder||t.folder==='personal'));
+ const legacyReceive=tx.filter(t=>t.type==='income' && hasText(t,'ادھار کی واپسی وصول') && (!t.folder||t.folder==='personal'));
+ const legacyPay=tx.filter(t=>t.type==='expense' && (hasText(t,'ادھار واپس کیا')||hasText(t,'قرض واپس کیا')) && (!t.folder||t.folder==='personal'));
+ const isLoanAlreadyCounted=(t,type)=>loans.some(l=>l.type===type && amountOf(l)===amountOf(t) && sameDate(l,t));
+ const isRepaymentAlreadyCounted=(t)=>reps.some(r=>amountOf(r)===amountOf(t) && sameDate(r,t));
+ toReceive+=legacyGiven.filter(t=>!isLoanAlreadyCounted(t,'gave')).reduce((s,t)=>s+amountOf(t),0);
+ toPay+=legacyTaken.filter(t=>!isLoanAlreadyCounted(t,'took')).reduce((s,t)=>s+amountOf(t),0);
+ toReceive-=legacyReceive.filter(t=>!isRepaymentAlreadyCounted(t)).reduce((s,t)=>s+amountOf(t),0);
+ toPay-=legacyPay.filter(t=>!isRepaymentAlreadyCounted(t)).reduce((s,t)=>s+amountOf(t),0);
+ return {toReceive:Math.max(0,toReceive),toPay:Math.max(0,toPay)};
+}
+function renderLoans(){let open=data.loans.filter(l=>loanOutstanding(l)>0);$('repayLoan').innerHTML=open.map(l=>`<option value="${l.id}">${esc(l.name)} · ${l.type==='gave'?'اس نے دینے ہیں':'مجھے دینے ہیں'} · ${money(loanOutstanding(l))}</option>`).join('')||'<option value="">کوئی بقایا نہیں</option>';
+let {toReceive:gave,toPay:took}=personalLoanTotals();
+$('loanSummary').innerHTML=`<div class="grid"><div class="wallet"><small>لوگوں سے وصول کرنا ہے</small><b class="pos">${money(gave)}</b></div><div class="wallet"><small>لوگوں کو ادا کرنا ہے</small><b class="neg">${money(took)}</b></div></div>`;
+$('loanHistory').innerHTML=data.loans.length?[...data.loans].sort((a,b)=>b.id-a.id).map(l=>`<div class="entry"><div><b>${esc(l.name)}</b><small>${l.type==='gave'?'اس نے مجھے دینے ہیں':'مجھے ادا کرنے ہیں'} · ${esc(l.date)}${l.due?' · واپسی: '+esc(l.due):''}</small><small>${esc(l.note||'')}</small></div><div style="text-align:right"><b>${money(loanOutstanding(l))}</b><br><small>اصل: ${money(l.amount)}</small></div></div>`).join(''):'<div class="empty">ابھی کوئی ادھار درج نہیں</div>'}
+$('addLoan').onclick=()=>{let name=$('loanName').value.trim(),amount=Number($('loanAmount').value);if(!name||!(amount>0)){alert('نام اور درست رقم درج کریں');return}let l={id:Date.now()+Math.floor(Math.random()*10000),name,type:$('loanType').value,amount,account:$('loanAccount').value,date:$('loanDate').value||today(),due:$('loanDue').value,note:$('loanNote').value.trim()};data.loans.push(l);if(l.type==='gave')addTransaction({type:'expense',amount,account:l.account,folder:'personal',item:'کسی کو ادھار دیا',note:'ادھار دیا: '+name,date:l.date});else addTransaction({type:'income',amount,account:l.account,folder:'personal',item:'کسی سے ادھار لیا',note:'ادھار وصول کیا: '+name,date:l.date});data.loans.push;save();$('loanName').value='';$('loanAmount').value='';$('loanNote').value='';};
+$('addRepayment').onclick=()=>{let id=Number($('repayLoan').value),l=data.loans.find(x=>x.id===id),amount=Number($('repayAmount').value);if(!l||!(amount>0)){alert('شخص اور رقم منتخب کریں');return}let due=loanOutstanding(l);if(amount>due){alert('واپسی کی رقم بقایا رقم سے زیادہ نہیں ہو سکتی');return}let account=$('repayAccount').value;data.repay.push({id:Date.now(),loanId:id,amount,account,date:today()});if(l.type==='gave')addTransaction({type:'income',amount,account,folder:'personal',item:'ادھار کی واپسی وصول',note:'ادھار کی واپسی: '+l.name,date:today()});else addTransaction({type:'expense',amount,account,folder:'personal',item:'ادھار واپس کیا',note:'قرض واپس کیا: '+l.name,date:today()});$('repayAmount').value='';save();};
+// PDF vault: files are stored in IndexedDB (not localStorage) to support larger documents.
+const PDF_DB='finance_budget_pdf_v1',PDF_STORE='pdfs';
+function openPdfDB(){return new Promise((resolve,reject)=>{let req=indexedDB.open(PDF_DB,1);req.onupgradeneeded=()=>{let db=req.result;if(!db.objectStoreNames.contains(PDF_STORE))db.createObjectStore(PDF_STORE,{keyPath:'id'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+async function pdfAll(){let db=await openPdfDB();return new Promise((resolve,reject)=>{let r=db.transaction(PDF_STORE,'readonly').objectStore(PDF_STORE).getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error)})}
+async function pdfPut(record){let db=await openPdfDB();return new Promise((resolve,reject)=>{let r=db.transaction(PDF_STORE,'readwrite').objectStore(PDF_STORE).put(record);r.onsuccess=()=>resolve();r.onerror=()=>reject(r.error)})}
+async function pdfDelete(id){let db=await openPdfDB();return new Promise((resolve,reject)=>{let r=db.transaction(PDF_STORE,'readwrite').objectStore(PDF_STORE).delete(id);r.onsuccess=()=>resolve();r.onerror=()=>reject(r.error)})}
+async function renderPdfs(){try{let files=(await pdfAll()).sort((a,b)=>b.added-a.added);$('pdfList').innerHTML=files.length?files.map(f=>`<div class="pdf-file"><div style="min-width:0"><b>📄 ${esc(f.name)}</b><small>${(f.size/1024/1024).toFixed(2)} MB · ${new Date(f.added).toLocaleDateString()}</small></div><div class="row" style="flex:0 0 auto"><button class="secondary smallbtn" data-pdf-open="${f.id}">Open</button><button class="danger smallbtn" data-pdf-del="${f.id}">Delete</button></div></div>`).join(''):'<div class="empty">No PDF files saved yet</div>'}catch(e){$('pdfList').textContent='PDF storage is not available in this browser.'}}
+$('pdfPicker').onchange=async e=>{let files=[...e.target.files||[]];if(!files.length)return;let good=files.filter(f=>f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf'));if(!good.length){alert('Please select PDF files only');return}try{for(let f of good){await pdfPut({id:'pdf_'+Date.now()+'_'+Math.random().toString(16).slice(2),name:f.name,size:f.size,added:Date.now(),blob:f})} $('pdfStatus').textContent=`${good.length} PDF file(s) saved`;await renderPdfs()}catch(err){alert('PDF save failed. Your browser storage may be full.')}e.target.value=''};
+document.addEventListener('click',async e=>{let openId=e.target.dataset.pdfOpen,delId=e.target.dataset.pdfDel;if(openId){let f=(await pdfAll()).find(x=>x.id===openId);if(f){let u=URL.createObjectURL(f.blob),a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.click();setTimeout(()=>URL.revokeObjectURL(u),60000)}}if(delId&&confirm('Delete this PDF?')){await pdfDelete(delId);renderPdfs()}});
+function backup(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='faisal-hisaab-kitaab-backup.json';a.click();URL.revokeObjectURL(a.href)}
+$('export').onclick=backup;$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!x||!Array.isArray(x.tx)||!Array.isArray(x.loans)||!Array.isArray(x.repay))throw Error();if(confirm('موجودہ ڈیٹا بیک اپ سے تبدیل ہوگا۔ جاری رکھیں؟')){data={...data,...x,walletAccounts:Array.isArray(x.walletAccounts)?x.walletAccounts:data.walletAccounts,walletTx:Array.isArray(x.walletTx)?x.walletTx:data.walletTx};save();alert('بیک اپ بحال ہوگیا')}}catch(err){alert('یہ بیک اپ فائل درست نہیں')}e.target.value=''};
+$('reset').onclick=()=>{if(!confirm('یہ صرف مکمل ڈیٹا ختم کرنے کا آپشن ہے۔ عام غلط انٹری کے لیے History میں اس انٹری کو Delete کریں یا منتخب انٹریاں حذف کریں۔ کیا آپ واقعی تمام ڈیٹا ختم کرنا چاہتے ہیں؟ پہلے Backup بنائیں۔'))return;const typed=prompt('مکمل ڈیٹا حذف کرنے کی تصدیق کے لیے DELETE ALL لکھیں:');if(typed!=='DELETE ALL'){alert('مکمل ڈیٹا حذف نہیں کیا گیا۔ آپ کا ڈیٹا محفوظ ہے۔');return}data={tx:[],loans:[],repay:[],budgets:[],tradingTx:[],walletAccounts:data.walletAccounts,walletTx:[],walletOpening:{},customPlatforms:[],rates:data.rates,rateDate:data.rateDate};save();alert('تمام ریکارڈ حذف کر دیے گئے۔')};
+
+// PIN-protected photo folders. Photos are encrypted with AES-GCM before they are stored.
+const LOCK_DB='finance_budget_locked_folders_v1', LOCK_STORE='lockedFolders';
+function openLockDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(LOCK_DB,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(LOCK_STORE))req.result.createObjectStore(LOCK_STORE,{keyPath:'id'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+async function lockAll(){const db=await openLockDB();return new Promise((resolve,reject)=>{const q=db.transaction(LOCK_STORE,'readonly').objectStore(LOCK_STORE).getAll();q.onsuccess=()=>resolve(q.result||[]);q.onerror=()=>reject(q.error)})}
+async function lockPut(v){const db=await openLockDB();return new Promise((resolve,reject)=>{const q=db.transaction(LOCK_STORE,'readwrite').objectStore(LOCK_STORE).put(v);q.onsuccess=()=>resolve();q.onerror=()=>reject(q.error)})}
+async function lockDelete(id){const db=await openLockDB();return new Promise((resolve,reject)=>{const q=db.transaction(LOCK_STORE,'readwrite').objectStore(LOCK_STORE).delete(id);q.onsuccess=()=>resolve();q.onerror=()=>reject(q.error)})}
+async function keyFromPin(pin,salt){const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function renderLockedFolders(){const host=$('lockedFolderList');if(!host)return;try{const rows=(await lockAll()).filter(x=>x.kind!=='videoVault').sort((a,b)=>b.created-a.created);host.innerHTML=rows.length?rows.map(x=>`<div class="entry" style="margin-top:8px"><div><b>🔒 ${esc(x.name)}</b><small>${new Date(x.created).toLocaleDateString()}</small></div><button class="primary smallbtn" data-lock-open="${esc(x.id)}">PIN سے کھولیں</button></div>`).join(''):'<div class="empty">ابھی کوئی فولڈر لاک نہیں کیا گیا</div>'}catch(e){host.textContent='محفوظ فولڈرز لوڈ نہیں ہو سکے۔'} }
+$('createLockedFolder').onclick=async()=>{const name=$('lockFolderName').value.trim(),file=$('lockPhotoPicker').files[0],pin=$('lockNewPin').value,confirmPin=$('lockConfirmPin').value,status=$('lockStatus');if(!name){alert('فولڈر کا نام درج کریں');return}if(!file||!file.type.startsWith('image/')){alert('اپنی موبائل گیلری سے تصویر منتخب کریں');return}if(!/^\d{4,12}$/.test(pin)){alert('PIN صرف 4 سے 12 ہندسوں کا ہونا چاہیے');return}if(pin!==confirmPin){alert('دونوں PIN ایک جیسے نہیں ہیں');return}if(!crypto.subtle){alert('اس براؤزر میں محفوظ PIN لاک دستیاب نہیں۔ HTTPS پر کھولیں۔');return}try{status.textContent='تصویر محفوظ طریقے سے لاک ہو رہی ہے…';const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await keyFromPin(pin,salt),plain=await file.arrayBuffer(),cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,plain);await lockPut({id:'lock_'+Date.now()+'_'+Math.random().toString(16).slice(2),name,mime:file.type,salt:Array.from(salt),iv:Array.from(iv),cipher,created:Date.now()});$('lockFolderName').value='';$('lockPhotoPicker').value='';$('lockNewPin').value='';$('lockConfirmPin').value='';status.textContent='تصویر کامیابی سے Encrypt کرکے لاک فولڈر میں محفوظ ہوگئی۔';await renderLockedFolders()}catch(e){status.textContent='تصویر محفوظ نہیں ہو سکی۔ موبائل کی اسٹوریج چیک کریں۔'}};
+document.addEventListener('click',async e=>{const btn=e.target.closest('[data-lock-open]');if(!btn)return;const id=btn.dataset.lockOpen;try{const row=(await lockAll()).find(x=>x.id===id);if(!row)return;const pin=prompt('اس فولڈر کو کھولنے کے لیے اپنا PIN درج کریں:');if(pin===null)return;if(!/^\d{4,12}$/.test(pin)){alert('PIN درست فارمیٹ میں درج کریں');return}try{const key=await keyFromPin(pin,new Uint8Array(row.salt)),plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(row.iv)},key,row.cipher),blob=new Blob([plain],{type:row.mime}),url=URL.createObjectURL(blob),preview=$('lockPreview');if(window.currentLockedPhotoUrl)URL.revokeObjectURL(window.currentLockedPhotoUrl);window.currentLockedPhotoUrl=url;preview.style.display='block';preview.innerHTML='<b>🔓 '+esc(row.name)+' · کھلا ہوا فولڈر</b><img src="'+url+'" alt="محفوظ تصویر" style="display:block;width:100%;max-height:65vh;object-fit:contain;margin-top:10px;border-radius:12px;background:#111"><button class="secondary smallbtn" id="closeLockedPreview" style="width:100%;margin-top:10px">فولڈر بند کریں</button>';}catch(err){alert('غلط PIN ہے۔ فولڈر نہیں کھولا جا سکتا۔')}}catch(err){alert('فولڈر کھولنے میں مسئلہ پیش آیا۔')}});
+document.addEventListener('click',e=>{if(e.target.id==='closeLockedPreview'){const box=$('lockPreview');box.style.display='none';box.innerHTML='';if(window.currentLockedPhotoUrl){URL.revokeObjectURL(window.currentLockedPhotoUrl);window.currentLockedPhotoUrl=null}}});
+
+if($('folderlock'))renderLockedFolders();
+
+// Encrypted HD video vault. PIN reset is intentionally destructive: without the PIN
+// AES-GCM data cannot be recovered, so reset deletes the encrypted vault only.
+async function renderVideoVaults(){const host=$('videoVaultList');if(!host)return;try{const rows=(await lockAll()).filter(x=>x.kind==='videoVault').sort((a,b)=>b.created-a.created);host.innerHTML=rows.length?rows.map(v=>`<div class="entry" style="margin-top:8px"><div style="min-width:0"><b>🎬 🔒 ${esc(v.name)}</b><small>${v.videos.length} ویڈیوز · ${(v.totalSize/1024/1024).toFixed(1)} MB · ${new Date(v.created).toLocaleDateString()}</small></div><div class="row" style="flex:0 0 auto"><button class="primary smallbtn" data-video-open="${esc(v.id)}">PIN سے کھولیں</button><button class="danger smallbtn" data-video-reset="${esc(v.id)}">Reset</button></div></div>`).join(''):'<div class="empty">ابھی کوئی ویڈیو فولڈر نہیں</div>'}catch(e){host.textContent='ویڈیو فولڈرز لوڈ نہیں ہو سکے۔'}}
+$('createVideoVault').onclick=async()=>{const name=$('videoVaultName').value.trim(),files=Array.from($('videoVaultPicker').files||[]),pin=$('videoVaultPin').value,pin2=$('videoVaultPin2').value,status=$('videoVaultStatus');if(!name){alert('فولڈر کا نام درج کریں');return}if(!files.length){alert('کم از کم ایک ویڈیو منتخب کریں');return}if(!/^\d{4,12}$/.test(pin)){alert('PIN صرف 4 سے 12 ہندسوں کا ہونا چاہیے');return}if(pin!==pin2){alert('دونوں PIN ایک جیسے نہیں ہیں');return}if(!crypto.subtle){alert('محفوظ لاک کے لیے HTTPS والا Chrome استعمال کریں');return}if(files.some(f=>!f.type.startsWith('video/')&&!/\.(mp4|m4v|mov|webm|mkv)$/i.test(f.name))){alert('صرف ویڈیو فائلیں منتخب کریں');return}if(files.some(f=>f.size>500*1024*1024)){alert('ایک ویڈیو زیادہ سے زیادہ 500 MB ہو سکتی ہے۔ بڑی ویڈیو کو حصوں میں تقسیم کریں۔');return}try{status.textContent='ویڈیوز Encrypt ہو رہی ہیں؛ بڑی فائلوں میں کچھ وقت لگ سکتا ہے…';const salt=crypto.getRandomValues(new Uint8Array(16)),key=await keyFromPin(pin,salt),videos=[];for(let i=0;i<files.length;i++){const f=files[i],iv=crypto.getRandomValues(new Uint8Array(12)),plain=await f.arrayBuffer(),cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,plain);videos.push({id:'vid_'+Date.now()+'_'+i+'_'+Math.random().toString(16).slice(2),name:f.name,mime:f.type||'video/mp4',size:f.size,iv:Array.from(iv),cipher})}const vault={id:'vault_'+Date.now()+'_'+Math.random().toString(16).slice(2),kind:'videoVault',name,salt:Array.from(salt),videos,totalSize:videos.reduce((n,v)=>n+v.size,0),created:Date.now()};await lockPut(vault);$('videoVaultName').value='';$('videoVaultPicker').value='';$('videoVaultPin').value='';$('videoVaultPin2').value='';status.textContent='تمام ویڈیوز Encrypt ہو کر محفوظ ہوگئیں۔';await renderVideoVaults()}catch(e){status.textContent='اسٹوریج کم ہے یا ویڈیو محفوظ نہیں ہو سکی۔ موبائل میں جگہ خالی کرکے دوبارہ کوشش کریں۔'}};
+document.addEventListener('click',async e=>{const open=e.target.closest('[data-video-open]'),reset=e.target.closest('[data-video-reset]');if(reset){const id=reset.dataset.videoReset;const row=(await lockAll()).find(x=>x.id===id&&x.kind==='videoVault');if(!row)return;if(!confirm(`PIN بھول گئے؟ Reset کرنے سے "${row.name}" کی تمام ${row.videos.length} ویڈیوز مستقل حذف ہو جائیں گی۔ کیا آپ حذف کرنا چاہتے ہیں؟`))return;const typed=prompt('حذف کی تصدیق کے لیے RESET لکھیں:');if(typed!=='RESET'){alert('Reset منسوخ ہوگیا۔');return}await lockDelete(id);const box=$('videoVaultPreview');box.style.display='none';box.innerHTML='';if(window.videoVaultUrls){window.videoVaultUrls.forEach(u=>URL.revokeObjectURL(u));window.videoVaultUrls=[]}await renderVideoVaults();alert('ویڈیو فولڈر مستقل حذف ہوگیا۔ اب نیا PIN بنا کر نیا فولڈر بنا سکتے ہیں۔');return}if(!open)return;const id=open.dataset.videoOpen;try{const row=(await lockAll()).find(x=>x.id===id&&x.kind==='videoVault');if(!row)return;const pin=prompt('ویڈیو فولڈر کھولنے کے لیے PIN درج کریں:');if(pin===null)return;try{const key=await keyFromPin(pin,new Uint8Array(row.salt)),urls=[];let html=`<b>🔓 ${esc(row.name)} · محفوظ ویڈیوز</b><div class="muted" style="margin:7px 0">ویڈیوز عارضی طور پر کھلی ہیں۔ کام مکمل ہونے پر فولڈر بند کریں۔</div>`;for(const v of row.videos){const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(v.iv)},key,v.cipher),url=URL.createObjectURL(new Blob([plain],{type:v.mime}));urls.push(url);html+=`<div style="margin-top:14px"><b>${esc(v.name)}</b><video controls playsinline preload="metadata" style="display:block;width:100%;max-height:55vh;background:#000;border-radius:12px;margin-top:7px" src="${url}"></video></div>`}html+='<button class="secondary" id="closeVideoVault" style="width:100%;margin-top:14px">🔒 فولڈر بند کریں</button>';$('videoVaultPreview').innerHTML=html;$('videoVaultPreview').style.display='block';if(window.videoVaultUrls)window.videoVaultUrls.forEach(u=>URL.revokeObjectURL(u));window.videoVaultUrls=urls}catch(err){alert('غلط PIN ہے۔ ویڈیوز نہیں کھل سکیں۔')}}catch(err){alert('ویڈیو فولڈر کھولنے میں مسئلہ پیش آیا۔')}});
+document.addEventListener('click',e=>{if(e.target.id==='closeVideoVault'){const box=$('videoVaultPreview');box.querySelectorAll('video').forEach(v=>{v.pause();v.removeAttribute('src');v.load()});box.style.display='none';box.innerHTML='';if(window.videoVaultUrls){window.videoVaultUrls.forEach(u=>URL.revokeObjectURL(u));window.videoVaultUrls=[]}}});
+if($('videovault'))renderVideoVaults();
+
+
+// Mobile app installation (PWA). Requires HTTPS or localhost hosting.
+let deferredInstallPrompt=null;
+const installBtn=$('installAppBtn');
+function showInstallButton(){if(installBtn)installBtn.style.display='inline-block'}
+window.addEventListener('beforeinstallprompt',e=>{
+ e.preventDefault();deferredInstallPrompt=e;showInstallButton();
+});
+window.addEventListener('appinstalled',()=>{
+ deferredInstallPrompt=null;
+ if(installBtn){installBtn.textContent='✓ ایپ انسٹال ہوگئی';installBtn.disabled=true;installBtn.style.display='inline-block'}
+});
+if('serviceWorker' in navigator && location.protocol!=='file:'){
+ window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js', {scope: '/'}).catch(err=>console.warn('Service worker registration failed',err)));
+}
+if(installBtn){
+ installBtn.addEventListener('click',async()=>{
+  if(deferredInstallPrompt){
+   deferredInstallPrompt.prompt();
+   const choice=await deferredInstallPrompt.userChoice;
+   deferredInstallPrompt=null;
+   if(choice&&choice.outcome==='accepted')installBtn.textContent='انسٹال ہو رہی ہے…';
+  }else{
+   alert('Chrome میں اوپر ⋮ مینو کھولیں، پھر “Install app” یا “Add to Home screen” منتخب کریں۔ PWA انسٹال کرنے کے لیے ایپ HTTPS ویب سائٹ پر کھلنی ضروری ہے۔ پہلی بار انٹرنیٹ کے ساتھ کھولیں تاکہ آف لائن فائلیں محفوظ ہو جائیں۔');
+  }
+ });
+ // Keep a manual install route available on mobile, including iOS.
+ if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent))showInstallButton();
+}
+
+window.addEventListener('online',()=>fetchRates());window.addEventListener('offline',()=>{showRates();updateTradePKR();if(activeFolder==='wallets')renderWalletFolder();$('rateInfo').textContent=data.rates?'آف لائن موڈ: آخری محفوظ شدہ ریٹ استعمال ہو رہا ہے۔':'آف لائن موڈ: ریٹ پہلی بار انٹرنیٹ آنے پر محفوظ ہوگا۔'});
+folderOptions();initBudgetFolder();render();renderPdfs();showRates();fetchRates();
+
+</script>
+</body></html>

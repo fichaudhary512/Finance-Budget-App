@@ -1,0 +1,6 @@
+{
+  "appId": "com.financebudget.app",
+  "appName": "Finance Budget",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
