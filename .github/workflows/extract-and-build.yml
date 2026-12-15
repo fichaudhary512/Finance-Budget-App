@@ -1,0 +1,90 @@
+name: Extract Finance Budget ZIP and Build Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract uploaded app ZIP into repository root
+        run: |
+          set -e
+          ZIP_FILE="Finance_Budget_Mobile_App_Installable.zip"
+          test -f "$ZIP_FILE"
+          mkdir -p extracted
+          unzip -q "$ZIP_FILE" -d extracted
+          cp -a extracted/. .
+          rm -rf extracted
+          test -f index.html
+          test -f manifest.json
+          test -f package.json
+          test -f capacitor.config.json
+
+      - name: Commit extracted app source files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Extract Finance Budget app source files"
+            git push
+          else
+            echo "No source changes to commit."
+          fi
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Prepare Capacitor web assets
+        run: |
+          mkdir -p www
+          cp index.html manifest.json sw.js icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png splash.png www/
+
+      - name: Install dependencies and create Android project
+        run: |
+          npm install
+          npx cap add android
+
+      - name: Apply Finance Budget launcher icon and app name
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
+          for d in android/app/src/main/res/mipmap-*; do
+            [ -d "$d" ] || continue
+            convert icon-512.png -resize 192x192 "$d/ic_launcher.png"
+            convert icon-512.png -resize 192x192 "$d/ic_launcher_round.png"
+          done
+          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          sed -i 's#<string name="app_name">[^<]*</string>#<string name="app_name">Finance Budget</string>#' android/app/src/main/res/values/strings.xml
+
+      - name: Build Android APK
+        run: |
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Finance-Budget-Android-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
