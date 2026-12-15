@@ -20,10 +20,16 @@ jobs:
           set -e
           ZIP_FILE="Finance_Budget_Mobile_App_Installable.zip"
           test -f "$ZIP_FILE"
-          mkdir -p extracted
-          unzip -q "$ZIP_FILE" -d extracted
-          cp -a extracted/. .
-          rm -rf extracted
+          # The ZIP is the bootstrap source only. Once app files exist in the repository,
+          # keep subsequent fixes in the repository instead of overwriting them from the old ZIP.
+          if [ ! -f index.html ]; then
+            mkdir -p extracted
+            unzip -q "$ZIP_FILE" -d extracted
+            cp -a extracted/. .
+            rm -rf extracted
+          else
+            echo "App source already exists; preserving current repository files."
+          fi
           # Do not push a second workflow file: the GitHub App token lacks workflow permission.
           rm -f .github/workflows/build-android.yml
           test -f index.html
