@@ -20,8 +20,6 @@ jobs:
           set -e
           ZIP_FILE="Finance_Budget_Mobile_App_Installable.zip"
           test -f "$ZIP_FILE"
-          # The ZIP is the bootstrap source only. Once app files exist in the repository,
-          # keep subsequent fixes in the repository instead of overwriting them from the old ZIP.
           if [ ! -f index.html ]; then
             mkdir -p extracted
             unzip -q "$ZIP_FILE" -d extracted
@@ -30,7 +28,6 @@ jobs:
           else
             echo "App source already exists; preserving current repository files."
           fi
-          # Do not push a second workflow file: the GitHub App token lacks workflow permission.
           rm -f .github/workflows/build-android.yml
           test -f index.html
           test -f manifest.json
@@ -69,23 +66,28 @@ jobs:
         run: |
           npm install
           npx cap add android
+          npx cap sync android
 
-      - name: Apply Finance Budget launcher icon and app name
+      - name: Apply Finance Budget launcher icon AFTER Capacitor sync
         run: |
+          set -e
           sudo apt-get update
           sudo apt-get install -y imagemagick
-          for d in android/app/src/main/res/mipmap-*; do
-            [ -d "$d" ] || continue
-            convert icon-512.png -resize 192x192 "$d/ic_launcher.png"
-            convert icon-512.png -resize 192x192 "$d/ic_launcher_round.png"
+          # Capacitor sync can recreate adaptive icon resources. Apply the branded
+          # PNG launcher assets after sync so they are the final Android resources.
+          declare -A sizes=( [mipmap-mdpi]=48 [mipmap-hdpi]=72 [mipmap-xhdpi]=96 [mipmap-xxhdpi]=144 [mipmap-xxxhdpi]=192 )
+          for folder in "${!sizes[@]}"; do
+            mkdir -p "android/app/src/main/res/$folder"
+            size="${sizes[$folder]}"
+            convert icon-512.png -resize "${size}x${size}" "android/app/src/main/res/$folder/ic_launcher.png"
+            convert icon-512.png -resize "${size}x${size}" "android/app/src/main/res/$folder/ic_launcher_round.png"
           done
-          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
-          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
           sed -i 's#<string name="app_name">[^<]*</string>#<string name="app_name">Finance Budget</string>#' android/app/src/main/res/values/strings.xml
+          grep -q 'android:icon="@mipmap/ic_launcher"' android/app/src/main/AndroidManifest.xml
 
       - name: Build Android APK
         run: |
-          npx cap sync android
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
