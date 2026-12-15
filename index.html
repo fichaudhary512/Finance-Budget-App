@@ -259,7 +259,7 @@ body{background:radial-gradient(ellipse at 5% 0%,#d5efe5 0,transparent 34%),radi
 <div class="card"><h2>لوگوں کا بقایا حساب</h2><div id="loanSummary"></div><div id="loanHistory" style="margin-top:12px"></div></div>
 </section>
 <section class="view" id="pdfs"><div class="card"><h2>📁 WhatsApp PDF Folder</h2><div class="notice">WhatsApp سے ڈاؤن لوڈ کی ہوئی PDF یہاں منتخب کریں۔ موبائل کے File Manager میں عموماً WhatsApp / Media / WhatsApp Documents کے اندر فائل ملتی ہے۔ فائل اسی براؤزر کے محفوظ اسٹوریج میں رکھی جائے گی۔</div><div class="field"><label>Select PDF files</label><input type="file" id="pdfPicker" accept="application/pdf,.pdf" multiple></div><div id="pdfStatus" class="muted">PDF فائل منتخب کریں۔</div><h2 style="margin-top:16px">Saved PDFs</h2><div id="pdfList"><div class="empty">ابھی کوئی PDF محفوظ نہیں</div></div></div></section>
-<section class="view" id="backup"><div class="card"><h2>ڈیٹا بیک اپ اور بحالی</h2><p class="muted">آپ کا ڈیٹا اسی موبائل کے براؤزر میں محفوظ ہے۔ موبائل تبدیل کرنے یا براؤزر ڈیٹا صاف کرنے سے پہلے بیک اپ ضرور بنائیں۔</p><button class="primary" id="export" style="width:100%">Backup ڈاؤن لوڈ کریں</button><div style="height:9px"></div><button class="secondary" id="importBtn" style="width:100%">Backup واپس بحال کریں</button><input type="file" id="importFile" accept="application/json" hidden><div style="height:9px"></div><button class="danger" id="reset" style="width:100%">تمام ڈیٹا ختم کریں</button></div></section>
+<section class="view" id="backup"><div class="card"><h2>ڈیٹا بیک اپ اور بحالی</h2><p class="muted">آپ کا ڈیٹا اسی موبائل کے براؤزر میں محفوظ ہے۔ موبائل تبدیل کرنے یا براؤزر ڈیٹا صاف کرنے سے پہلے بیک اپ ضرور بنائیں۔</p><button class="primary" id="export" style="width:100%">Backup ڈاؤن لوڈ کریں</button><div id="backupDownloadStatus" class="notice" style="display:none;margin-top:10px"></div><div style="height:9px"></div><button class="secondary" id="importBtn" style="width:100%">Backup واپس بحال کریں</button><input type="file" id="importFile" accept="application/json" hidden><div style="height:9px"></div><button class="danger" id="reset" style="width:100%">تمام ڈیٹا ختم کریں</button></div></section>
 <section class="view" id="folderlock">
  <div class="card"><h2>🔒 Folder Lock / محفوظ فولڈر</h2>
   <div class="notice">اصل ایپ فولڈر لاک کرنے کے لیے اس کا نام لکھیں، پھر 4 سے 12 ہندسوں کا PIN رکھیں۔ مثال: Marital Life / ازدواجی زندگی۔ الگ تصویر منتخب کرنے کی ضرورت صرف ذاتی محفوظ تصویر کے لیے ہے۔</div>
@@ -741,7 +741,23 @@ async function pdfDelete(id){let db=await openPdfDB();return new Promise((resolv
 async function renderPdfs(){try{let files=(await pdfAll()).sort((a,b)=>b.added-a.added);$('pdfList').innerHTML=files.length?files.map(f=>`<div class="pdf-file"><div style="min-width:0"><b>📄 ${esc(f.name)}</b><small>${(f.size/1024/1024).toFixed(2)} MB · ${new Date(f.added).toLocaleDateString()}</small></div><div class="row" style="flex:0 0 auto"><button class="secondary smallbtn" data-pdf-open="${f.id}">Open</button><button class="danger smallbtn" data-pdf-del="${f.id}">Delete</button></div></div>`).join(''):'<div class="empty">No PDF files saved yet</div>'}catch(e){$('pdfList').textContent='PDF storage is not available in this browser.'}}
 $('pdfPicker').onchange=async e=>{let files=[...e.target.files||[]];if(!files.length)return;let good=files.filter(f=>f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf'));if(!good.length){alert('Please select PDF files only');return}try{for(let f of good){await pdfPut({id:'pdf_'+Date.now()+'_'+Math.random().toString(16).slice(2),name:f.name,size:f.size,added:Date.now(),blob:f})} $('pdfStatus').textContent=`${good.length} PDF file(s) saved`;await renderPdfs()}catch(err){alert('PDF save failed. Your browser storage may be full.')}e.target.value=''};
 document.addEventListener('click',async e=>{let openId=e.target.dataset.pdfOpen,delId=e.target.dataset.pdfDel;if(openId){let f=(await pdfAll()).find(x=>x.id===openId);if(f){let u=URL.createObjectURL(f.blob),a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.click();setTimeout(()=>URL.revokeObjectURL(u),60000)}}if(delId&&confirm('Delete this PDF?')){await pdfDelete(delId);renderPdfs()}});
-function backup(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='faisal-hisaab-kitaab-backup.json';a.click();URL.revokeObjectURL(a.href)}
+async function backup(){
+ const status=$('backupDownloadStatus');
+ try{
+  const payload=JSON.stringify(data,null,2);
+  const blob=new Blob([payload],{type:'application/json;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='finance-budget-backup.json';a.textContent='⬇ یہاں دباکر بیک اپ فائل محفوظ کریں';
+  a.style.cssText='display:block;margin-top:10px;padding:14px;background:#dbeafe;color:#1d4ed8;border-radius:12px;text-align:center;font-weight:800;text-decoration:none';
+  status.style.display='block';
+  status.innerHTML='بیک اپ تیار ہے۔ اگر خودکار ڈاؤن لوڈ نہ ہو تو نیچے نیلے لنک پر دبائیں۔';
+  status.appendChild(a);
+  a.addEventListener('click',()=>{status.insertAdjacentHTML('beforeend','<div style="margin-top:8px">فائل ڈاؤن لوڈ شروع ہو گئی ہو تو اسے Downloads میں دیکھیں۔</div>')},{once:true});
+  try{a.click()}catch(e){}
+  setTimeout(()=>URL.revokeObjectURL(url),120000);
+ }catch(err){status.style.display='block';status.textContent='بیک اپ تیار نہیں ہو سکا۔ دوبارہ کوشش کریں۔';}
+}
 $('export').onclick=backup;$('importBtn').onclick=()=>$('importFile').click();
 $('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!x||!Array.isArray(x.tx)||!Array.isArray(x.loans)||!Array.isArray(x.repay))throw Error();if(confirm('موجودہ ڈیٹا بیک اپ سے تبدیل ہوگا۔ جاری رکھیں؟')){data={...data,...x,walletAccounts:Array.isArray(x.walletAccounts)?x.walletAccounts:data.walletAccounts,walletTx:Array.isArray(x.walletTx)?x.walletTx:data.walletTx};save();alert('بیک اپ بحال ہوگیا')}}catch(err){alert('یہ بیک اپ فائل درست نہیں')}e.target.value=''};
 $('reset').onclick=()=>{if(!confirm('یہ صرف مکمل ڈیٹا ختم کرنے کا آپشن ہے۔ عام غلط انٹری کے لیے History میں اس انٹری کو Delete کریں یا منتخب انٹریاں حذف کریں۔ کیا آپ واقعی تمام ڈیٹا ختم کرنا چاہتے ہیں؟ پہلے Backup بنائیں۔'))return;const typed=prompt('مکمل ڈیٹا حذف کرنے کی تصدیق کے لیے DELETE ALL لکھیں:');if(typed!=='DELETE ALL'){alert('مکمل ڈیٹا حذف نہیں کیا گیا۔ آپ کا ڈیٹا محفوظ ہے۔');return}data={tx:[],loans:[],repay:[],budgets:[],tradingTx:[],walletAccounts:data.walletAccounts,walletTx:[],walletOpening:{},customPlatforms:[],rates:data.rates,rateDate:data.rateDate};save();alert('تمام ریکارڈ حذف کر دیے گئے۔')};
