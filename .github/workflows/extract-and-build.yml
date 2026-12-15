@@ -24,6 +24,8 @@ jobs:
           unzip -q "$ZIP_FILE" -d extracted
           cp -a extracted/. .
           rm -rf extracted
+          # Do not push a second workflow file: the GitHub App token lacks workflow permission.
+          rm -f .github/workflows/build-android.yml
           test -f index.html
           test -f manifest.json
           test -f package.json
